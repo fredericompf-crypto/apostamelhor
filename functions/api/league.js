@@ -1,5 +1,5 @@
 // /api/league?c=PL — resultados, classificação e marcadores de uma liga do plano grátis (cache de 30 minutos)
-import { API, JSON_H, CACHE_VER } from '../../lib/cf-shared.js';
+import { API, JSON_H, CACHE_VER, UNFOLD, events } from '../../lib/cf-shared.js';
 const OK = ['PPL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'ELC', 'BSA'];
 
 export async function onRequestGet(context) {
@@ -11,16 +11,16 @@ export async function onRequestGet(context) {
   const key = new Request(new URL(context.request.url).origin + '/api/league/' + c + '?v=' + CACHE_VER);
   const hit = await cache.match(key);
   if (hit) return hit;
-  const get = async (p) => { const r = await fetch(API + p, { headers: { 'X-Auth-Token': token } }); if (!r.ok) throw new Error(p + ' -> ' + r.status); return r.json(); };
+  const get = async (p, h) => { const r = await fetch(API + p, { headers: { 'X-Auth-Token': token, ...(h || {}) } }); if (!r.ok) throw new Error(p + ' -> ' + r.status); return r.json(); };
   try {
     const [standings, matches, scorers] = await Promise.all([
-      get('/competitions/' + c + '/standings'), get('/competitions/' + c + '/matches?status=FINISHED'), get('/competitions/' + c + '/scorers?limit=30').catch(() => ({ scorers: [] }))
+      get('/competitions/' + c + '/standings'), get('/competitions/' + c + '/matches?status=FINISHED', { 'X-Unfold-Goals': 'true', 'X-Unfold-Bookings': 'true' }), get('/competitions/' + c + '/scorers?limit=30').catch(() => ({ scorers: [] }))
     ]);
     const total = (standings.standings || []).find((s) => s.type === 'TOTAL') || (standings.standings || [])[0] || { table: [] };
     const body = {
       ok: true, c, updated: new Date().toISOString(), matchday: standings.season ? standings.season.currentMatchday : null,
       table: total.table.map((r) => ({ name: r.team.name, shortName: r.team.shortName, crest: r.team.crest, played: r.playedGames, won: r.won, draw: r.draw, lost: r.lost, gd: r.goalDifference, points: r.points })),
-      matches: (matches.matches || []).filter((m) => m.score && m.score.fullTime && m.score.fullTime.home != null).map((m) => [m.matchday, m.homeTeam.shortName || m.homeTeam.name, m.awayTeam.shortName || m.awayTeam.name, m.score.fullTime.home, m.score.fullTime.away, m.score.halfTime ? m.score.halfTime.home : null, m.score.halfTime ? m.score.halfTime.away : null, m.homeTeam.name, m.awayTeam.name]),
+      matches: (matches.matches || []).filter((m) => m.score && m.score.fullTime && m.score.fullTime.home != null).map((m) => [m.matchday, m.homeTeam.shortName || m.homeTeam.name, m.awayTeam.shortName || m.awayTeam.name, m.score.fullTime.home, m.score.fullTime.away, m.score.halfTime ? m.score.halfTime.home : null, m.score.halfTime ? m.score.halfTime.away : null, m.homeTeam.name, m.awayTeam.name, m.id, events(m).goals, events(m).cards]),
       scorers: (scorers.scorers || []).map((x) => [x.player.name, x.team.shortName || x.team.name, x.playedMatches, x.goals, x.assists || 0, x.penalties || 0, x.team.name])
     };
     const res = new Response(JSON.stringify(body), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=1800' } });
