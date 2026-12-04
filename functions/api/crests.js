@@ -1,5 +1,5 @@
 // /api/crests — emblemas de todas as competições do plano grátis (cache de 7 dias)
-import { API, JSON_H, cached } from './_shared.js';
+import { API, JSON_H, cached } from '../../lib/cf-shared.js';
 const COMPS = ['PPL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'CL', 'ELC', 'DED'];
 
 export async function onRequestGet(context) {

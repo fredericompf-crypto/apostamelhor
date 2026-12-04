@@ -1,5 +1,5 @@
 // /api/fd — classificação, jogos e emblemas da Liga Portugal (cache de 30 minutos)
-import { API, JSON_H, cached } from './_shared.js';
+import { API, JSON_H, cached } from '../../lib/cf-shared.js';
 
 export async function onRequestGet(context) {
   const token = context.env.FOOTBALL_DATA_TOKEN;
