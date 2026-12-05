@@ -1,0 +1,12 @@
+# Corre de 5 em 5 minutos e pede ao site para verificar os jogos e enviar as notificações (golos, início, intervalo, fim).
+name: Notificações dos jogos
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 60 https://apostamelhor.pt/api/push/tick || true

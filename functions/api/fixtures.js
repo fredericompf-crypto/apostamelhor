@@ -17,7 +17,7 @@ export async function onRequestGet(context) {
     const ms = (d.matches || []).map((m) => ({
       id: m.id, c: m.competition ? m.competition.code : '', cn: m.competition ? m.competition.name : '', stage: m.stage || '', group: m.group || '', md: m.matchday, utcDate: m.utcDate, status: m.status,
       minute: m.minute != null ? m.minute : null, injuryTime: m.injuryTime || null,
-      home: m.homeTeam.shortName || m.homeTeam.name, away: m.awayTeam.shortName || m.awayTeam.name, homeName: m.homeTeam.name, awayName: m.awayTeam.name,
+      home: m.homeTeam.shortName || m.homeTeam.name, away: m.awayTeam.shortName || m.awayTeam.name, homeName: m.homeTeam.name, awayName: m.awayTeam.name, hid: m.homeTeam.id, aid: m.awayTeam.id,
       hc: m.homeTeam.crest || '', ac: m.awayTeam.crest || '',
       score: m.score && m.score.fullTime && m.score.fullTime.home != null ? [m.score.fullTime.home, m.score.fullTime.away] : null,
       ht: m.score && m.score.halfTime && m.score.halfTime.home != null ? [m.score.halfTime.home, m.score.halfTime.away] : null
