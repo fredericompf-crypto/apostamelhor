@@ -3,7 +3,7 @@
   "short_name": "apostamelhor",
   "description": "Jogos do dia, resultados em direto, estatísticas, previsões e as melhores odds das casas licenciadas em Portugal.",
   "lang": "pt-PT",
-  "start_url": "/?app=1",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -16,7 +16,7 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Jogos ao vivo", "url": "/?app=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Bónus", "url": "/bonus?app=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Jogos ao vivo", "url": "/app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Value bets", "url": "/app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
