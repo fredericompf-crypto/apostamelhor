@@ -1,6 +1,6 @@
 // Service worker do apostamelhor.pt: deixa instalar o site como app e abre as páginas sem rede com a última versão guardada.
-const CACHE = 'am-v3';
-const SHELL = ['/', '/app', '/bonus', '/casas', '/casinos', '/ferramentas', '/escola', '/sobre', '/icons/icon-192.png', '/icons/icon-512.png', '/manifest.webmanifest'];
+const CACHE = 'am-v4';
+const SHELL = ['/instalar', '/privacidade', '/', '/app', '/bonus', '/casas', '/casinos', '/ferramentas', '/escola', '/sobre', '/icons/icon-192.png', '/icons/icon-512.png', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

@@ -1,0 +1,53 @@
+# Compila a app Android (Trusted Web Activity) e publica o APK em apostamelhor.pt/downloads/apostamelhor.apk
+# Precisa de um segredo no GitHub: ANDROID_KEYSTORE_PASSWORD (escolhido pelo Ola; nunca escrito no código nem no chat).
+# Na primeira vez cria a chave de assinatura (android/keystore.p12, protegida por essa palavra-passe) e o assetlinks.json.
+name: App Android
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Verificar segredo
+        env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
+        run: |
+          if [ -z "$P" ]; then echo "::error::Falta o segredo ANDROID_KEYSTORE_PASSWORD (GitHub > Settings > Secrets and variables > Actions)"; exit 1; fi
+      - name: Chave de assinatura (cria na primeira vez)
+        env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
+        run: |
+          if [ ! -f android/keystore.p12 ]; then
+            keytool -genkeypair -v -storetype PKCS12 -keystore android/keystore.p12 -alias apostamelhor -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$P" -keypass "$P" -dname "CN=apostamelhor.pt, O=Sunset Jungle - Unipessoal Lda, L=Cascais, C=PT"
+            echo NEW_KEY=1 >> $GITHUB_ENV
+          fi
+          FP=$(keytool -list -v -keystore android/keystore.p12 -alias apostamelhor -storepass "$P" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"pt.apostamelhor.app","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > android/assetlinks.json
+          cat android/assetlinks.json
+      - name: Compilar APK e AAB
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/android/keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        working-directory: android
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Publicar no site
+        run: |
+          mkdir -p downloads
+          cp android/app/build/outputs/apk/release/app-release.apk downloads/apostamelhor.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab android/apostamelhor-playstore.aab
+          git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
+          git add downloads/apostamelhor.apk android/assetlinks.json android/apostamelhor-playstore.aab android/keystore.p12
+          git commit -m "App Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
+          git push
+      - uses: actions/upload-artifact@v4
+        with: { name: apostamelhor-android, path: 'android/app/build/outputs/**/*.a*' }

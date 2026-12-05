@@ -1,0 +1,27 @@
+// App Android do apostamelhor.pt: Trusted Web Activity (abre apostamelhor.pt/app no motor do Chrome, com notificações e ecrã inteiro)
+plugins { id 'com.android.application' }
+android {
+    namespace 'pt.apostamelhor.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pt.apostamelhor.app'
+        minSdk 21
+        targetSdk 35
+        versionCode (System.getenv('VERSION_CODE') ?: '1') as int
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+        manifestPlaceholders = [hostName: 'apostamelhor.pt', defaultUrl: 'https://apostamelhor.pt/app?origem=android', launcherName: 'apostamelhor', themeColor: '#0E1116', backgroundColor: '#0E1116']
+        resValue 'string', 'app_name', 'apostamelhor'
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'nao-existe.p12')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: ''
+            keyAlias 'apostamelhor'
+            keyPassword System.getenv('KEYSTORE_PASSWORD') ?: ''
+            storeType 'pkcs12'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

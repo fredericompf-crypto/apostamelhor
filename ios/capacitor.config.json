@@ -1,0 +1,8 @@
+{
+  "appId": "pt.apostamelhor.app",
+  "appName": "apostamelhor",
+  "webDir": "www",
+  "server": { "url": "https://apostamelhor.pt/app?origem=ios", "allowNavigation": ["apostamelhor.pt", "*.apostamelhor.pt", "accounts.google.com"] },
+  "ios": { "contentInset": "never", "backgroundColor": "#0E1116", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0E1116" }, "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] } }
+}

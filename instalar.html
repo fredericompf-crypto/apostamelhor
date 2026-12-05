@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0E1116">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Instalar a app — apostamelhor.pt</title>
+<style>
+body{margin:0;background:#F5F6F8;color:#14181F;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#0E1116;color:#fff;padding:14px 18px}header a{color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.4px}header a span{color:#C6F432}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:30px;line-height:1.15;letter-spacing:-.6px;margin:8px 0 6px}h2{font-size:20px;margin:28px 0 6px}
+.card{background:#fff;border:1px solid #E3E6EB;border-radius:16px;padding:18px;margin:14px 0}.muted{color:#5B6676;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:14px;background:#C6F432;color:#0E1116;font-weight:800;text-decoration:none;font-size:17px}
+ol li,ul li{margin:6px 0}footer{text-align:center;font-size:13px;color:#5B6676;padding:20px}
+</style></head><body><header><a href="/">aposta<span>melhor</span></a></header><main>
+<h1>Instala a app grátis</h1>
+<p class="muted">Odds de todas as casas legais, value bets, estatísticas, resultados ao vivo e notificações de golos.</p>
+<div class="card" id="android">
+<h2 style="margin-top:0">🤖 Android</h2>
+<div id="apk" style="display:none"><p>Descarrega a app e abre o ficheiro para instalar. Se o Android pedir, permite «instalar de fontes desconhecidas» para o browser.</p><a class="btn" href="/downloads/apostamelhor.apk" download>Descarregar app Android</a><p class="muted">Versão oficial do apostamelhor.pt (pt.apostamelhor.app).</p></div>
+<div id="noapk"><ol><li>Abre <b>apostamelhor.pt/app</b> no <b>Chrome</b>.</li><li>Toca em <b>Instalar app</b> (ou no menu ⋮ → <b>Instalar app</b>).</li><li>Pronto: o ícone fica no ecrã principal.</li></ol><a class="btn" href="/app">Abrir a app</a></div>
+</div>
+<div class="card">
+<h2 style="margin-top:0">🍏 iPhone</h2>
+<ol><li>Abre <b>apostamelhor.pt/app</b> no <b>Safari</b>.</li><li>Toca no botão <b>Partilhar</b> (o quadrado com a seta para cima).</li><li>Escolhe <b>Adicionar ao ecrã principal</b> e confirma.</li><li>Abre a app pelo ícone e toca em 🔔 para receberes os golos.</li></ol>
+<a class="btn" href="/app">Abrir a app</a>
+</div>
+<p class="muted">Sem custos e sem publicidade intrusiva. Lê a nossa <a href="/privacidade">política de privacidade</a>.</p>
+<script>
+// Mostra o botão do APK só quando o ficheiro existe; no iPhone mostra primeiro as instruções do iPhone
+fetch('/downloads/apostamelhor.apk', { method: 'HEAD' }).then(function (r) { if (r.ok) { document.getElementById('apk').style.display = 'block'; document.getElementById('noapk').style.display = 'none'; } }).catch(function () {});
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { var a = document.getElementById('android'); a.parentNode.appendChild(a); }
+</script>
+</main><footer>18+ · Joga com responsabilidade · Só casas licenciadas pelo SRIJ · Linha 1414 · <a href="/privacidade">Privacidade</a></footer></body></html>
