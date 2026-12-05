@@ -1,5 +1,5 @@
 // /api/league?c=PL — resultados, classificação e marcadores de uma liga do plano grátis (cache de 30 minutos)
-import { API, JSON_H, CACHE_VER, UNFOLD, events } from '../../lib/cf-shared.js';
+import { JSON_H, CACHE_VER, events, fdGet } from '../../lib/cf-shared.js';
 const OK = ['PPL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'DED', 'ELC', 'BSA'];
 
 export async function onRequestGet(context) {
@@ -11,7 +11,7 @@ export async function onRequestGet(context) {
   const key = new Request(new URL(context.request.url).origin + '/api/league/' + c + '?v=' + CACHE_VER);
   const hit = await cache.match(key);
   if (hit) return hit;
-  const get = async (p, h) => { const r = await fetch(API + p, { headers: { 'X-Auth-Token': token, ...(h || {}) } }); if (!r.ok) throw new Error(p + ' -> ' + r.status); return r.json(); };
+  const get = (p, h) => fdGet(token, p, h);
   try {
     const [standings, matches, scorers] = await Promise.all([
       get('/competitions/' + c + '/standings'), get('/competitions/' + c + '/matches?status=FINISHED', { 'X-Unfold-Goals': 'true', 'X-Unfold-Bookings': 'true' }), get('/competitions/' + c + '/scorers?limit=30').catch(() => ({ scorers: [] }))
@@ -27,6 +27,8 @@ export async function onRequestGet(context) {
     context.waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (e) {
-    return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+    const r1 = new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=90' } });
+    context.waitUntil(cache.put(key, r1.clone()));
+    return r1;
   }
 }

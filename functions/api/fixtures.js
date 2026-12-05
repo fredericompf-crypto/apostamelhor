@@ -1,6 +1,6 @@
 // /api/fixtures — calendário de todas as ligas do site, de 3 dias atrás a 7 dias à frente (cache de 5 minutos; 45 segundos com jogos a decorrer)
 // Se a football-data falhar (limite de pedidos, erro), tenta um intervalo mais curto e, em último caso, devolve a última versão boa (até 2 dias).
-import { JSON_H, CACHE_VER, fdGet } from '../../lib/cf-shared.js';
+import { JSON_H, CACHE_VER, fdGet, kvGet, kvPut } from '../../lib/cf-shared.js';
 const COMPS = 'PPL,PL,PD,SA,BL1,FL1,CL,DED,ELC,BSA';
 const day = (d) => d.toISOString().slice(0, 10);
 const LIVE = ['IN_PLAY', 'PAUSED', 'LIVE'];
@@ -27,14 +27,18 @@ export async function onRequestGet(context) {
   }
   if (!d) {
     const stale = await cache.match(staleKey);
-    if (stale) { const b = await stale.json(); b.stale = true; b.error = err; return new Response(JSON.stringify(b), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=30' } }); }
-    return new Response(JSON.stringify({ ok: false, error: err }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+    let b = stale ? await stale.json() : await kvGet(context.env, 'fixtures_last');
+    if (b && b.ok) { b.stale = true; b.error = err; const r0 = new Response(JSON.stringify(b), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=60' } }); context.waitUntil(cache.put(key, r0.clone())); return r0; }
+    const r1 = new Response(JSON.stringify({ ok: false, error: err }), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=30' } });
+    context.waitUntil(cache.put(key, r1.clone()));
+    return r1;
   }
   const ms = (d.matches || []).map(compact);
   const anyLive = ms.some((m) => LIVE.includes(m.status));
   const txt = JSON.stringify({ ok: true, updated: now.toISOString(), today: day(now), matches: ms });
   const res = new Response(txt, { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=' + (anyLive ? 45 : 300) } });
   context.waitUntil(cache.put(key, res.clone()));
+  context.waitUntil(kvPut(context.env, 'fixtures_last', JSON.parse(txt)));
   context.waitUntil(cache.put(staleKey, new Response(txt, { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=172800' } })));
   return res;
 }

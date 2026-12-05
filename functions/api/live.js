@@ -21,6 +21,8 @@ export async function onRequestGet(context) {
     context.waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (e) {
-    return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+    const r1 = new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=30' } });
+    context.waitUntil(cache.put(key, r1.clone()));
+    return r1;
   }
 }

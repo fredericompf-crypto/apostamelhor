@@ -1,5 +1,5 @@
 // /api/crests — emblemas de todas as competições do plano grátis (cache de 7 dias)
-import { API, JSON_H, cached } from '../../lib/cf-shared.js';
+import { JSON_H, cached, fdGet } from '../../lib/cf-shared.js';
 const COMPS = ['PPL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'CL', 'ELC', 'DED'];
 
 export async function onRequestGet(context) {
@@ -9,13 +9,12 @@ export async function onRequestGet(context) {
     const seen = new Set(), teams = [], failed = [];
     for (const c of COMPS) {
       try {
-        const r = await fetch(API + '/competitions/' + c + '/teams', { headers: { 'X-Auth-Token': token } });
-        if (!r.ok) { failed.push(c + ':' + r.status); continue; }
-        const d = await r.json();
+        const d = await fdGet(token, '/competitions/' + c + '/teams');
         (d.teams || []).forEach((t) => { if (t.crest && !seen.has(t.id)) { seen.add(t.id); teams.push({ name: t.name, shortName: t.shortName, tla: t.tla, crest: t.crest, comp: c }); } });
       } catch (e) { failed.push(c); }
     }
     // Só fica 7 dias em cache se todas as competições responderam
-    return { ok: teams.length > 0 && failed.length === 0, body: { ok: teams.length > 0, updated: new Date().toISOString(), failed, teams } };
+    // Tudo certo: 7 dias em cache. Faltou alguma competição: 1 hora (tenta completar depois)
+    return { ok: teams.length > 0, ttl: failed.length ? 3600 : 604800, body: { ok: teams.length > 0, updated: new Date().toISOString(), failed, teams } };
   });
 }

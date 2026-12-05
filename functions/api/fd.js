@@ -1,11 +1,11 @@
 // /api/fd — classificação, jogos e emblemas da Liga Portugal (cache de 30 minutos)
-import { API, JSON_H, cached, events } from '../../lib/cf-shared.js';
+import { JSON_H, cached, events, fdGet } from '../../lib/cf-shared.js';
 
 export async function onRequestGet(context) {
   const token = context.env.FOOTBALL_DATA_TOKEN;
   if (!token) return new Response(JSON.stringify({ ok: false, error: 'FOOTBALL_DATA_TOKEN em falta' }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
   return cached(context, 600, async () => {
-    const get = async (p, h) => { const r = await fetch(API + p, { headers: { 'X-Auth-Token': token, ...(h || {}) } }); if (!r.ok) throw new Error(p + ' -> ' + r.status); return r.json(); };
+    const get = (p, h) => fdGet(token, p, h);
     try {
       const [standings, teams, matches, scorers] = await Promise.all([get('/competitions/PPL/standings'), get('/competitions/PPL/teams'), get('/competitions/PPL/matches', { 'X-Unfold-Goals': 'true', 'X-Unfold-Bookings': 'true' }), get('/competitions/PPL/scorers?limit=30').catch(() => ({ scorers: [] }))]);
       const tbl = (t) => ((standings.standings || []).find((s) => s.type === t) || { table: [] }).table.map((r) => ({ shortName: r.team.shortName, name: r.team.name, played: r.playedGames, won: r.won, draw: r.draw, lost: r.lost, gf: r.goalsFor, ga: r.goalsAgainst, points: r.points }));
