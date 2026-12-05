@@ -5,6 +5,7 @@ import { subKey } from '../../../lib/webpush.js';
 const bad = (m) => new Response(JSON.stringify({ ok: false, error: m }), { status: 400, headers: JSON_H });
 const ids = (a, max) => (Array.isArray(a) ? a.filter((x) => Number.isInteger(x) && x > 0).slice(0, max) : []);
 export async function onRequestPost({ request, env }) {
+  env.PUSH = env.PUSH || env.DB;
   if (!env.PUSH) return bad('KV PUSH em falta');
   let b; try { b = await request.json(); } catch (e) { return bad('JSON inválido'); }
   const s = b && b.sub;
@@ -15,6 +16,7 @@ export async function onRequestPost({ request, env }) {
   return new Response(JSON.stringify({ ok: true }), { headers: JSON_H });
 }
 export async function onRequestDelete({ request, env }) {
+  env.PUSH = env.PUSH || env.DB;
   if (!env.PUSH) return bad('KV PUSH em falta');
   let b; try { b = await request.json(); } catch (e) { return bad('JSON inválido'); }
   if (!b || typeof b.endpoint !== 'string') return bad('endpoint em falta');

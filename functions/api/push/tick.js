@@ -5,7 +5,7 @@ import { sendPush } from '../../../lib/webpush.js';
 const COMPS = 'PPL,PL,PD,SA,BL1,FL1,CL,DED,ELC,BSA';
 const LIVE = ['IN_PLAY', 'PAUSED', 'LIVE'];
 export async function onRequestGet({ env }) {
-  const KV = env.PUSH, token = env.FOOTBALL_DATA_TOKEN;
+  const KV = env.PUSH || env.DB, token = env.FOOTBALL_DATA_TOKEN;
   if (!KV || !token) return new Response(JSON.stringify({ ok: false, error: 'configuração em falta' }), { headers: JSON_H });
   const last = parseInt((await KV.get('tick:last')) || '0', 10);
   if (Date.now() - last < 50000) return new Response(JSON.stringify({ ok: true, skipped: true }), { headers: JSON_H });
