@@ -13,12 +13,12 @@ export async function onRequestGet(context) {
   st.last = Date.now(); await kvPut(env, 'afodds_state', st);
   const now = Date.now(), dates = [0, 1, 2, 3].map((i) => day(now + i * 864e5));
   const want = new Set(Object.values(LG));
-  let calls = 0; const done = [];
-  const call = async (path) => { if (calls) await sleep(2500); calls++; return afGet(env, path, { noRetry: true }); };
+  let calls = 0; const done = []; const MAXC = env.AF_PROXY_URL ? 40 : 3;
+  const call = async (path) => { if (calls) await sleep(env.AF_PROXY_URL ? 250 : 2500); calls++; return afGet(env, path, { noRetry: true }); };
   try {
     // 1) Lista de jogos de cada dia (renovada a cada 6 horas)
     for (const d of dates) {
-      if (calls >= 3) break;
+      if (calls >= MAXC) break;
       if (st.fx[d] && now - st.fx[d] < 6 * 3600e3) continue;
       const r = await call('/fixtures?date=' + d + '&timezone=UTC');
       const info = {};
@@ -34,14 +34,14 @@ export async function onRequestGet(context) {
     }
     todo.sort((a, b) => b[0] - a[0]);
     for (const [, d, lid, info] of todo) {
-      if (calls >= 3) break;
+      if (calls >= MAXC) break;
       const odds = {}; let page = 1, total = 1;
       do {
         const r = await call('/odds?league=' + lid + '&season=' + season(d, lid) + '&date=' + d + '&page=' + page);
         total = r.paging ? r.paging.total : 1;
         (r.response || []).forEach((x) => { odds[x.fixture.id] = x.bookmakers || []; });
         page++;
-      } while (page <= total && page <= 3 && calls < 3);
+      } while (page <= total && page <= 3 && calls < MAXC + 2);
       const games = Object.values(info).filter((g) => g.lg === lid && odds[g.id]).map((g) => compactGame(g, odds[g.id])).filter(Boolean);
       await kvPut(env, 'afodds_lg_' + d + '_' + lid, { updated: new Date().toISOString(), games });
       st.lg[d + '_' + lid] = Date.now(); done.push('odds ' + d + ' liga ' + lid + ' (' + games.length + ')');
