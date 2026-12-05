@@ -1,0 +1,55 @@
+// /api/odds-refresh — chamado de 5 em 5 minutos (GitHub Actions). Atualiza aos poucos as odds da API-Football na KV,
+// respeitando o limite de pedidos por minuto: no máximo 5 pedidos por chamada, com intervalo entre eles.
+import { afGet, noKey } from '../../lib/af.js';
+import { JSON_H, kvGet, kvPut } from '../../lib/cf-shared.js';
+import { LG, season, compactGame } from './odds-all.js';
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const day = (t) => new Date(t).toISOString().slice(0, 10);
+export async function onRequestGet(context) {
+  const env = context.env;
+  if (!env.API_FOOTBALL_KEY) return noKey();
+  const st = (await kvGet(env, 'afodds_state')) || { fx: {}, lg: {}, last: 0 };
+  if (Date.now() - (st.last || 0) < 50e3) return new Response(JSON.stringify({ ok: true, skipped: 'cedo demais' }), { headers: JSON_H });
+  st.last = Date.now(); await kvPut(env, 'afodds_state', st);
+  const now = Date.now(), dates = [0, 1, 2, 3].map((i) => day(now + i * 864e5));
+  const want = new Set(Object.values(LG));
+  let calls = 0; const done = [];
+  const call = async (path) => { if (calls) await sleep(6500); calls++; return afGet(env, path); };
+  try {
+    // 1) Lista de jogos de cada dia (renovada a cada 6 horas)
+    for (const d of dates) {
+      if (calls >= 5) break;
+      if (st.fx[d] && now - st.fx[d] < 6 * 3600e3) continue;
+      const r = await call('/fixtures?date=' + d + '&timezone=UTC');
+      const info = {};
+      (r.response || []).forEach((x) => { if (want.has(x.league.id)) info[x.fixture.id] = { id: x.fixture.id, utc: x.fixture.date, lg: x.league.id, h: x.teams.home.name, a: x.teams.away.name }; });
+      await kvPut(env, 'afodds_fx_' + d, info); st.fx[d] = now; done.push('jogos ' + d);
+    }
+    // 2) Odds liga a liga, primeiro as mais antigas (hoje: de 15 em 15 min; outros dias: de 45 em 45 min)
+    const todo = [];
+    for (const d of dates) {
+      const info = (await kvGet(env, 'afodds_fx_' + d)) || {};
+      const lgs = [...new Set(Object.values(info).map((x) => x.lg))];
+      lgs.forEach((lid) => { const k = d + '_' + lid, age = now - (st.lg[k] || 0); if (age > (d === dates[0] ? 15 : 45) * 60e3) todo.push([age, d, lid, info]); });
+    }
+    todo.sort((a, b) => b[0] - a[0]);
+    for (const [, d, lid, info] of todo) {
+      if (calls >= 5) break;
+      const odds = {}; let page = 1, total = 1;
+      do {
+        const r = await call('/odds?league=' + lid + '&season=' + season(d, lid) + '&date=' + d + '&page=' + page);
+        total = r.paging ? r.paging.total : 1;
+        (r.response || []).forEach((x) => { odds[x.fixture.id] = x.bookmakers || []; });
+        page++;
+      } while (page <= total && page <= 3 && calls < 6);
+      const games = Object.values(info).filter((g) => g.lg === lid && odds[g.id]).map((g) => compactGame(g, odds[g.id])).filter(Boolean);
+      await kvPut(env, 'afodds_lg_' + d + '_' + lid, { updated: new Date().toISOString(), games });
+      st.lg[d + '_' + lid] = Date.now(); done.push('odds ' + d + ' liga ' + lid + ' (' + games.length + ')');
+    }
+  } catch (e) { done.push('erro: ' + String(e.message || e)); }
+  // limpa estado de dias passados
+  Object.keys(st.fx).forEach((d) => { if (d < dates[0]) delete st.fx[d]; });
+  Object.keys(st.lg).forEach((k) => { if (k.slice(0, 10) < dates[0]) delete st.lg[k]; });
+  await kvPut(env, 'afodds_state', st);
+  return new Response(JSON.stringify({ ok: true, calls, done }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+}

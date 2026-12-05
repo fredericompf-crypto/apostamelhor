@@ -1,4 +1,4 @@
-# Corre de 5 em 5 minutos e pede ao site para verificar os jogos e enviar as notificações (golos, início, intervalo, fim).
+# Corre de 5 em 5 minutos: notificações dos jogos (golos, início, intervalo, fim) e atualização das odds da API-Football.
 name: Notificações dos jogos
 on:
   schedule:
@@ -7,6 +7,7 @@ on:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - run: curl -fsS --max-time 60 https://apostamelhor.pt/api/push/tick || true
+      - run: curl -fsS --max-time 90 https://apostamelhor.pt/api/odds-refresh || true
