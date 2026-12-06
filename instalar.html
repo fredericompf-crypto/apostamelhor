@@ -15,7 +15,7 @@ ol li,ul li{margin:6px 0}footer{text-align:center;font-size:13px;color:#5B6676;p
 <div class="card" id="android">
 <h2 style="margin-top:0">🤖 Android</h2>
 <div id="apk" style="display:none"><p>Descarrega a app e abre o ficheiro para instalar. Se o Android pedir, permite «instalar de fontes desconhecidas» para o browser.</p><a class="btn" href="/downloads/apostamelhor.apk" download>Descarregar app Android</a><p class="muted">Versão oficial do apostamelhor.pt (pt.apostamelhor.app).</p></div>
-<div id="noapk"><ol><li>Abre <b>apostamelhor.pt/app</b> no <b>Chrome</b>.</li><li>Toca em <b>Instalar app</b> (ou no menu ⋮ → <b>Instalar app</b>).</li><li>Pronto: o ícone fica no ecrã principal.</li></ol><a class="btn" href="/app">Abrir a app</a></div>
+<div id="noapk"><button id="instalarJa" class="btn" style="display:none;border:0;cursor:pointer;margin-bottom:10px">📲 Instalar agora</button><ol><li>Abre <b>apostamelhor.pt/app</b> no <b>Chrome</b>.</li><li>Toca em <b>Instalar app</b> (ou no menu ⋮ → <b>Instalar app</b>).</li><li>Pronto: o ícone fica no ecrã principal.</li></ol><a class="btn" href="/app">Abrir a app</a></div>
 </div>
 <div class="card">
 <h2 style="margin-top:0">🍏 iPhone</h2>
@@ -24,9 +24,15 @@ ol li,ul li{margin:6px 0}footer{text-align:center;font-size:13px;color:#5B6676;p
 </div>
 <p class="muted">Sem custos e sem publicidade intrusiva. Lê a nossa <a href="/privacidade">política de privacidade</a>.</p>
 <script>
-// Mostra o botão do APK só quando o ficheiro existe; no iPhone mostra primeiro as instruções do iPhone
-fetch('/downloads/apostamelhor.apk', { method: 'HEAD' }).then(function (r) { if (r.ok) { document.getElementById('apk').style.display = 'block'; document.getElementById('noapk').style.display = 'none'; } }).catch(function () {});
+// O botão do APK só aparece quando o ficheiro existe mesmo (o servidor devolve a página inicial para endereços que não existem)
+fetch('/downloads/apostamelhor.apk', { method: 'HEAD' }).then(function (r) { var t = r.headers.get('content-type') || ''; if (r.ok && t.indexOf('html') < 0) { document.getElementById('apk').style.display = 'block'; document.getElementById('noapk').style.display = 'none'; } }).catch(function () {});
 if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { var a = document.getElementById('android'); a.parentNode.appendChild(a); }
+// Android/Chrome: botão para instalar com um toque
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+var deferred = null, ib = document.getElementById('instalarJa');
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; ib.style.display = 'inline-flex'; });
+ib.addEventListener('click', function () { if (!deferred) { location.href = '/app'; return; } deferred.prompt(); deferred.userChoice.then(function (c) { if (c.outcome === 'accepted') { ib.textContent = '✓ App instalada'; } deferred = null; }); });
+window.addEventListener('appinstalled', function () { ib.textContent = '✓ App instalada'; });
 </script>
 </main><footer>18+ · Joga com responsabilidade · Só casas licenciadas pelo SRIJ · Linha 1414 · <a href="/privacidade">Privacidade</a></footer><script src="/consent.js" defer></script>
 </body></html>
