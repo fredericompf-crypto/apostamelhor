@@ -3,8 +3,8 @@
 // POST {d, picks} → guarda as sugestões do dia (só hoje). As já guardadas nunca mudam; jogos novos que ainda não começaram completam a lista até MAXP
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
-// Máximo de sugestões por dia: 16 agora; passa a 20 quando houver mais ligas
-const MAXP = 16;
+// Máximo de sugestões por dia (o cliente também limita)
+const MAXP = 20;
 const lisbonToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
 const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
 export async function onRequestGet(context) {
@@ -22,13 +22,14 @@ export async function onRequestPost(context) {
   if (b.d !== d) return out({ ok: false, error: 'só se guardam as sugestões de hoje' }, 400);
   const prev = await kvGet(env, 'tips_' + d);
   const MK = { '1': 1, X: 1, '2': 1, '1X': 1, X2: 1, '12': 1, O15: 1, U15: 1, O25: 1, U25: 1, O35: 1, U35: 1, BTTSY: 1, BTTSN: 1 };
-  const picks = (Array.isArray(b.picks) ? b.picks : []).slice(0, 25).filter((p) => p && /^\d{3,9}$/.test(String(p.id)) && MK[p.sel] && p.odd > 1 && p.odd < 30)
-    .map((p) => ({ id: +p.id, game: String(p.game || '').slice(0, 80), lg: String(p.lg || '').slice(0, 40), utc: String(p.utc || '').slice(0, 25), sel: p.sel, label: String(p.label || '').slice(0, 60), odd: Math.round(p.odd * 100) / 100, est: !!p.est, p: Math.round((+p.p || 0) * 1000) / 1000, res: null, score: null }));
+  // id: número da football-data ou "a" + número da API-Football (src: 'af')
+  const picks = (Array.isArray(b.picks) ? b.picks : []).slice(0, 25).filter((p) => p && /^a?\d{3,9}$/.test(String(p.id)) && MK[p.sel] && p.odd > 1 && p.odd < 30)
+    .map((p) => ({ id: +String(p.id).replace(/^a/, ''), src: String(p.id)[0] === 'a' ? 'af' : 'fd', game: String(p.game || '').slice(0, 80), lg: String(p.lg || '').slice(0, 40), utc: String(p.utc || '').slice(0, 25), sel: p.sel, label: String(p.label || '').slice(0, 60), odd: Math.round(p.odd * 100) / 100, est: !!p.est, p: Math.round((+p.p || 0) * 1000) / 1000, res: null, score: null }));
   // Só entram jogos que ainda não começaram (mais de 5 min para o início): o histórico continua honesto
   const fut = picks.filter((p) => Date.parse(p.utc) > Date.now() + 5 * 60e3);
   if (prev) {
     // Completa a lista até 20: as sugestões já guardadas nunca mudam, só se juntam jogos novos que ainda não começaram
-    const have = new Set(prev.picks.map((p) => p.id)), add = fut.filter((p) => !have.has(p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
+    const have = new Set(prev.picks.map((p) => (p.src || 'fd') + p.id)), add = fut.filter((p) => !have.has(p.src + p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
     if (!add.length) return out({ ok: true, saved: false });
     prev.picks = prev.picks.concat(add.map((p) => ({ ...p, added: new Date().toISOString() })));
     await kvPut(env, 'tips_' + d, prev);
