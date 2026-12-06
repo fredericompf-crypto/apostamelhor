@@ -1,8 +1,10 @@
 // /api/tips/day — apostas sugeridas do dia.
 // GET ?d=AAAA-MM-DD → as sugestões guardadas desse dia (já com resultado quando os jogos acabaram)
-// POST {d, picks} → guarda as sugestões do dia (só hoje). As já guardadas nunca mudam; jogos novos que ainda não começaram completam a lista até 20
+// POST {d, picks} → guarda as sugestões do dia (só hoje). As já guardadas nunca mudam; jogos novos que ainda não começaram completam a lista até MAXP
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
+// Máximo de sugestões por dia: 16 agora; passa a 20 quando houver mais ligas
+const MAXP = 16;
 const lisbonToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
 const out = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
 export async function onRequestGet(context) {
@@ -26,14 +28,14 @@ export async function onRequestPost(context) {
   const fut = picks.filter((p) => Date.parse(p.utc) > Date.now() + 5 * 60e3);
   if (prev) {
     // Completa a lista até 20: as sugestões já guardadas nunca mudam, só se juntam jogos novos que ainda não começaram
-    const have = new Set(prev.picks.map((p) => p.id)), add = fut.filter((p) => !have.has(p.id)).slice(0, Math.max(0, 20 - prev.picks.length));
+    const have = new Set(prev.picks.map((p) => p.id)), add = fut.filter((p) => !have.has(p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
     if (!add.length) return out({ ok: true, saved: false });
     prev.picks = prev.picks.concat(add.map((p) => ({ ...p, added: new Date().toISOString() })));
     await kvPut(env, 'tips_' + d, prev);
     return out({ ok: true, saved: true, added: add.length });
   }
   if (fut.length < 5) return out({ ok: false, error: 'sugestões insuficientes' }, 400);
-  await kvPut(env, 'tips_' + d, { created: new Date().toISOString(), picks: fut.slice(0, 20) });
+  await kvPut(env, 'tips_' + d, { created: new Date().toISOString(), picks: fut.slice(0, MAXP) });
   const idx = (await kvGet(env, 'tips_index')) || [];
   if (idx.indexOf(d) < 0) { idx.push(d); idx.sort(); await kvPut(env, 'tips_index', idx.slice(-120)); }
   return out({ ok: true, saved: true, n: picks.length });
