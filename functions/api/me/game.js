@@ -1,5 +1,6 @@
 // PUT /api/me/game — guarda o jogo do utilizador (XP, nível, sequência, prognósticos) e atualiza o ranking
 import { json, currentUser, KVof } from '../../../lib/auth.js';
+import { weekKey } from '../../../lib/week.js';
 export async function onRequestPut({ request, env }) {
   const u = await currentUser(request, env);
   if (!u) return json({ ok: false, error: 'Inicia sessão.' }, 401);
@@ -9,6 +10,10 @@ export async function onRequestPut({ request, env }) {
   const KV = KVof(env);
   await KV.put('game:' + u.id, txt);
   const xp = Math.max(0, Math.min(1e6, parseInt(g.xp, 10) || 0));
-  await KV.put('lb:' + u.id, JSON.stringify({ name: u.name, xp, streak: parseInt(g.streak, 10) || 0, best: parseInt(g.best, 10) || 0, picks: Object.keys(g.picks || {}).length, t: Date.now() }));
+  // Pontos da semana = XP ganho desde segunda-feira (com limite, para travar valores impossíveis)
+  const prev = (await KV.get('lb:' + u.id, 'json')) || null, wk = weekKey();
+  const ws = prev && prev.wk === wk ? prev.ws : prev ? prev.xp : xp;
+  const week = Math.max(0, Math.min(3000, xp - ws));
+  await KV.put('lb:' + u.id, JSON.stringify({ name: u.name, xp, streak: parseInt(g.streak, 10) || 0, best: parseInt(g.best, 10) || 0, picks: Object.keys(g.picks || {}).length, t: Date.now(), wk, ws, week }));
   return json({ ok: true });
 }
