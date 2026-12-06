@@ -3,7 +3,8 @@
 // Os dados são recolhidos aos poucos por /api/odds-refresh (o plano tem limite de pedidos por minuto) e guardados na KV.
 import { JSON_H, kvGet, kvPut } from '../../lib/cf-shared.js';
 // Código football-data → id da liga na API-Football
-const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71 };
+// Ligas com odds: as 10 principais + Liga Europa, Conferência, Liga 2, Taças de Portugal e da Liga, 2.ª divisões grandes, Turquia, Arábia Saudita, Bélgica e Escócia
+const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71, UEL: 3, UECL: 848, PT2: 95, TP: 96, TL: 97, BL2: 79, SD: 141, SB: 136, FL2: 62, TSL: 203, SPL: 307, BJL: 144, SPF: 179 };
 const PT_BOOK = 'Betano';
 // Mercados mostrados (nome API → grupo de opções que somam 100%)
 const MK = {
@@ -52,7 +53,7 @@ export async function onRequestGet(context) {
   const env = context.env;
   const u = new URL(context.request.url), d = u.searchParams.get('d') || new Date().toISOString().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Response('data inválida', { status: 400 });
-  const cache = caches.default, key = new Request(u.origin + '/api/odds-all/' + d + '?v=2');
+  const cache = caches.default, key = new Request(u.origin + '/api/odds-all/' + d + '?v=3');
   const hit = await cache.match(key);
   if (hit) return hit;
   const games = [], upd = [];

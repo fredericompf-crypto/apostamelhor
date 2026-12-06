@@ -9,6 +9,7 @@ export async function onRequestGet(context) {
   const env = context.env;
   if (!env.API_FOOTBALL_KEY) return noKey();
   const st = (await kvGet(env, 'afodds_state')) || { fx: {}, lg: {}, last: 0 };
+  if (st.v !== 2) { st.v = 2; st.fx = {}; } // lista de ligas mudou: volta a ler os jogos de cada dia
   if (Date.now() - (st.last || 0) < 20e3) return new Response(JSON.stringify({ ok: true, skipped: 'cedo demais' }), { headers: JSON_H });
   st.last = Date.now(); await kvPut(env, 'afodds_state', st);
   const now = Date.now(), dates = [0, 1, 2, 3].map((i) => day(now + i * 864e5));
