@@ -8,7 +8,7 @@ const LGNAME = { 94: 'Liga Portugal', 39: 'Premier League', 140: 'LaLiga', 135: 
 export async function onRequestGet(context) {
   const env = context.env, d = new URL(context.request.url).searchParams.get('d') || '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Response(JSON.stringify({ ok: false, error: 'data inválida' }), { status: 400, headers: JSON_H });
-  return cachedJSON(context, '/api/tips/preview/' + d + '?v=1', 900, async () => {
+  return cachedJSON(context, '/api/tips/preview/' + d + '?v=2', 900, async () => {
     const games = [];
     for (const lid of Object.values(LG)) { const v = await kvGet(env, 'afodds_lg_' + d + '_' + lid); if (v && v.games) games.push(...v.games); }
     const leagues = [...new Set(games.map((g) => g.lg))], models = {}, info = { games: games.length, leagues: leagues.length, noModel: [] };
