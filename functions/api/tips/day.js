@@ -35,7 +35,7 @@ export async function onRequestPost(context) {
     await kvPut(env, 'tips_' + d, prev);
     return out({ ok: true, saved: true, added: add.length });
   }
-  if (fut.length < 5) return out({ ok: false, error: 'sugestões insuficientes' }, 400);
+  if (fut.length < 3) return out({ ok: false, error: 'sugestões insuficientes' }, 400);
   await kvPut(env, 'tips_' + d, { created: new Date().toISOString(), picks: fut.slice(0, MAXP) });
   const idx = (await kvGet(env, 'tips_index')) || [];
   if (idx.indexOf(d) < 0) { idx.push(d); idx.sort(); await kvPut(env, 'tips_index', idx.slice(-120)); }
