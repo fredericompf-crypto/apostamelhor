@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://apostamelhor.pt/sitemap.xml
+Sitemap: https://apostamelhor.pt/sitemap-prognosticos.xml
