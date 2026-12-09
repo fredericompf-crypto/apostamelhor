@@ -14,6 +14,6 @@ export async function onRequestPut({ request, env }) {
   const prev = (await KV.get('lb:' + u.id, 'json')) || null, wk = weekKey();
   const ws = prev && prev.wk === wk ? prev.ws : prev ? prev.xp : xp;
   const week = Math.max(0, Math.min(3000, xp - ws));
-  await KV.put('lb:' + u.id, JSON.stringify({ name: u.name, xp, streak: parseInt(g.streak, 10) || 0, best: parseInt(g.best, 10) || 0, picks: Object.keys(g.picks || {}).length, t: Date.now(), wk, ws, week }));
+  await KV.put('lb:' + u.id, JSON.stringify({ name: u.name, xp, streak: parseInt(g.streak, 10) || 0, best: parseInt(g.best, 10) || 0, picks: Object.keys(g.picks || {}).length, bank: g.bank && isFinite(+g.bank.bal) ? Math.max(0, Math.min(1e6, Math.round(+g.bank.bal))) : null, nb: g.bank && g.bank.bets ? Math.min(9999, g.bank.bets.filter((x) => x.st).length) : 0, t: Date.now(), wk, ws, week }));
   return json({ ok: true });
 }
