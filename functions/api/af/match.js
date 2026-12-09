@@ -23,7 +23,7 @@ export async function onRequestGet(context) {
   if (!env.API_FOOTBALL_KEY) return noKey();
   const id = new URL(context.request.url).searchParams.get('id') || '';
   if (!/^\d{3,10}$/.test(id)) return new Response(JSON.stringify({ ok: false, error: 'id inválido' }), { status: 400, headers: JSON_H });
-  const cache = caches.default, key = new Request(new URL(context.request.url).origin + '/api/af/match/' + id + '?v=1');
+  const cache = caches.default, key = new Request(new URL(context.request.url).origin + '/api/af/match/' + id + '?v=2');
   const hit = await cache.match(key);
   if (hit) return hit;
   let out, ttl = 60;
@@ -55,7 +55,7 @@ export async function onRequestGet(context) {
         h: teamBlock(p.teams && p.teams.home), a: teamBlock(p.teams && p.teams.away)
       } : null,
       h2h: p && p.h2h ? p.h2h.filter((g) => DONE.indexOf(g.fixture.status.short) >= 0).sort((a, b) => (a.fixture.date < b.fixture.date ? 1 : -1)).slice(0, 6)
-        .map((g) => ({ d: g.fixture.date.slice(0, 10), h: g.teams.home.name, a: g.teams.away.name, sc: [g.goals.home, g.goals.away], lg: g.league.name })) : []
+        .map((g) => ({ id: g.fixture.id, d: g.fixture.date.slice(0, 10), h: g.teams.home.name, a: g.teams.away.name, sc: [g.goals.home, g.goals.away], lg: g.league.name })) : []
     };
   } catch (e) {
     out = { ok: false, error: String(e.message || e) }; ttl = 30;

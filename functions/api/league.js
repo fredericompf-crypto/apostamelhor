@@ -8,7 +8,7 @@ export async function onRequestGet(context) {
   if (!OK.includes(c)) return new Response(JSON.stringify({ ok: false, error: 'competição inválida' }), { status: 400, headers: JSON_H });
   if (!token) return new Response(JSON.stringify({ ok: false, error: 'FOOTBALL_DATA_TOKEN em falta' }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
   const cache = caches.default;
-  const key = new Request(new URL(context.request.url).origin + '/api/league/' + c + '?v=' + CACHE_VER);
+  const key = new Request(new URL(context.request.url).origin + '/api/league/' + c + '?v=' + CACHE_VER + 'r');
   const hit = await cache.match(key);
   if (hit) return hit;
   const get = (p, h) => fdGet(token, p, h);
@@ -20,7 +20,7 @@ export async function onRequestGet(context) {
     const body = {
       ok: true, c, updated: new Date().toISOString(), matchday: standings.season ? standings.season.currentMatchday : null,
       table: total.table.map((r) => ({ name: r.team.name, shortName: r.team.shortName, crest: r.team.crest, played: r.playedGames, won: r.won, draw: r.draw, lost: r.lost, gd: r.goalDifference, points: r.points })),
-      matches: (matches.matches || []).filter((m) => m.score && m.score.fullTime && m.score.fullTime.home != null).map((m) => [m.matchday, m.homeTeam.shortName || m.homeTeam.name, m.awayTeam.shortName || m.awayTeam.name, m.score.fullTime.home, m.score.fullTime.away, m.score.halfTime ? m.score.halfTime.home : null, m.score.halfTime ? m.score.halfTime.away : null, m.homeTeam.name, m.awayTeam.name, m.id, events(m).goals, events(m).cards]),
+      matches: (matches.matches || []).filter((m) => m.score && m.score.fullTime && m.score.fullTime.home != null).map((m) => [m.matchday, m.homeTeam.shortName || m.homeTeam.name, m.awayTeam.shortName || m.awayTeam.name, m.score.fullTime.home, m.score.fullTime.away, m.score.halfTime ? m.score.halfTime.home : null, m.score.halfTime ? m.score.halfTime.away : null, m.homeTeam.name, m.awayTeam.name, m.id, events(m).goals, events(m).cards, ((m.referees || []).find((r) => !r.type || r.type === 'REFEREE') || {}).name || '']),
       scorers: (scorers.scorers || []).map((x) => [x.player.name, x.team.shortName || x.team.name, x.playedMatches, x.goals, x.assists || 0, x.penalties || 0, x.team.name])
     };
     const res = new Response(JSON.stringify(body), { headers: { ...JSON_H, 'Cache-Control': 'public, max-age=1800' } });
