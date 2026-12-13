@@ -50,7 +50,7 @@ td.n,th.n{text-align:right;white-space:nowrap}.val{color:#2F7A00;font-weight:700
 .list .t{font-family:'Space Grotesk',sans-serif;font-weight:700}.list .o{font-size:13px;color:#5B6676;white-space:nowrap}
 `;
 
-const page = ({ title, desc, canon, body, ld }) => `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const page = ({ title, desc, canon, body, ld }) => `<!DOCTYPE html><html lang="pt-PT"><head><script>try{var t=localStorage.getItem("am_theme");if(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("am-dark")}catch(e){}</script><style>html.am-dark{filter:invert(1) hue-rotate(180deg);background:#fff}html.am-dark img,html.am-dark iframe,html.am-dark .am-noinv{filter:invert(1) hue-rotate(180deg)}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canon)}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}"><meta property="og:site_name" content="apostamelhor.pt">
 <meta name="theme-color" content="#14181F"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -174,7 +174,7 @@ ${Object.keys(byDay).map((k) => `<section class="card list"><h2 style="text-tran
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const parts = (context.params.path || []).filter(Boolean);
-  const cache = caches.default, key = new Request(url.origin + url.pathname.replace(/\/?$/, '/') + '?v=2');
+  const cache = caches.default, key = new Request(url.origin + url.pathname.replace(/\/?$/, '/') + '?v=3');
   if (parts.length && !url.pathname.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/', 301);
   // /prognosticos/?id=123 (links do comparador): redireciona para o endereço canónico do jogo
   const qid = +url.searchParams.get('id');

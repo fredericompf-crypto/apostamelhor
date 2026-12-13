@@ -1,3 +1,37 @@
+(function () {
+  // ===== Modo claro / escuro / automático (escolha guardada neste aparelho em «am_theme») =====
+  var TK = 'am_theme', D = document.documentElement;
+  var CSS = 'html.am-dark{filter:invert(1) hue-rotate(180deg);background:#fff}' +
+    'html.am-dark img,html.am-dark video,html.am-dark canvas,html.am-dark picture,html.am-dark iframe,html.am-dark .am-noinv{filter:invert(1) hue-rotate(180deg)}';
+  function getT() { try { return localStorage.getItem(TK) || 'light'; } catch (e) { return 'light'; } }
+  function dark(m) { return m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function apply() {
+    if (!document.getElementById('am-theme-css')) { var st = document.createElement('style'); st.id = 'am-theme-css'; st.textContent = CSS; (document.head || D).appendChild(st); }
+    var on = dark(getT()); D.classList.toggle('am-dark', on);
+    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', on ? '#0E1116' : '#14181F');
+    try { var C = window.Capacitor, SB = C && C.Plugins && C.Plugins.StatusBar; if (SB && C.isNativePlatform && C.isNativePlatform() && /^\/app/.test(location.pathname)) { SB.setStyle({ style: on ? 'DARK' : 'LIGHT' }).catch(function () {}); if (SB.setBackgroundColor) SB.setBackgroundColor({ color: on ? '#0E1116' : '#FFFFFF' }).catch(function () {}); } } catch (e) {}
+    var lk = document.getElementById('am-theme-link'); if (lk) lk.textContent = on ? '☀️ Modo claro' : '🌙 Modo escuro';
+  }
+  window.amTheme = {
+    get: getT, isDark: function () { return dark(getT()); },
+    set: function (m) { try { localStorage.setItem(TK, m); } catch (e) {} apply(); try { window.dispatchEvent(new Event('amtheme')); } catch (e) {} }
+  };
+  apply();
+  if (window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) {}
+  window.addEventListener('storage', function (e) { if (e.key === TK) apply(); });
+  // Novas páginas desenhadas depois (React) podem trocar o <html>: volta a aplicar
+  setTimeout(apply, 500); setTimeout(apply, 2000);
+  // Ligação «Modo escuro» no rodapé das páginas do site (a app tem a escolha no menu «Mais»)
+  function footLink() {
+    if (/^\/app/.test(location.pathname) || document.getElementById('am-theme-link')) return;
+    var f = document.querySelector('footer'); if (!f) return;
+    var a = document.createElement('button'); a.id = 'am-theme-link'; a.type = 'button';
+    a.style.cssText = 'display:inline-block;margin:10px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D5DAE1;background:#FFFFFF;color:#14181F;font:600 13px Inter,system-ui,sans-serif;cursor:pointer';
+    a.addEventListener('click', function () { window.amTheme.set(dark(getT()) ? 'light' : 'dark'); });
+    var w = document.createElement('div'); w.style.cssText = 'text-align:center'; w.appendChild(a); f.appendChild(w); apply();
+  }
+  setTimeout(footLink, 800); setTimeout(footLink, 3000);
+})();
 /* apostamelhor.pt — consentimento de cookies (RGPD) e medição de anúncios (Pixel da Meta).
    Nada de medição é carregado antes de a pessoa aceitar. A escolha fica guardada neste browser. */
 (function () {
@@ -21,7 +55,7 @@
   }, true);
   function banner() {
     var d = document.createElement('div');
-    d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies'); d.className = 'am-noinv';
     d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:560px;margin:0 auto;background:#14181F;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.45 Inter,system-ui,sans-serif';
     d.innerHTML = '<div style="margin-bottom:10px">Usamos cookies para medir visitas e a eficácia dos nossos anúncios. Só os ativamos se aceitares. <a href="/privacidade" style="color:#C6F432">Saber mais</a></div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end"><button data-c="0" style="min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #3A4250;background:transparent;color:#fff;font-weight:700;cursor:pointer">Recusar</button>' +
