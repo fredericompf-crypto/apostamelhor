@@ -9,9 +9,11 @@ const LIVE = ['IN_PLAY', 'PAUSED', 'LIVE'];
 export async function onRequestGet({ env }) {
   const KV = env.PUSH || env.DB, token = env.FOOTBALL_DATA_TOKEN;
   if (!KV || !token) return new Response(JSON.stringify({ ok: false, error: 'configuração em falta' }), { headers: JSON_H });
-  const last = parseInt((await KV.get('tick:last')) || '0', 10);
-  if (Date.now() - last < 50000) return new Response(JSON.stringify({ ok: true, skipped: true }), { headers: JSON_H });
-  await KV.put('tick:last', String(Date.now()));
+  // Trava de 50 s na cache (não gasta escritas no KV, que têm limite diário)
+  const lockKey = new Request('https://apostamelhor.pt/__tick_lock'), cache = caches.default;
+  if (await cache.match(lockKey)) return new Response(JSON.stringify({ ok: true, skipped: true }), { headers: JSON_H });
+  await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=50' } }));
+  const kvSave = async (k, v, prevV) => { const t = JSON.stringify(v); if (t === JSON.stringify(prevV || {})) return; try { await KV.put(k, t, { expirationTtl: 3 * 86400 }); } catch (e) {} };
   const d = await fdGet(token, '/matches?competitions=' + COMPS, { 'X-Unfold-Goals': 'true' });
   const prev = (await KV.get('tick:state', 'json')) || {};
   const state = {}, events = [];
@@ -31,7 +33,7 @@ export async function onRequestGet({ env }) {
     if (p.s !== 'PAUSED' && st === 'PAUSED') events.push({ ...base, title: '⏸️ Intervalo: ' + name, body: 'Estatísticas e odds ao intervalo no apostamelhor.pt' });
     if (p.s !== 'FINISHED' && st === 'FINISHED') events.push({ ...base, title: '🏁 Final: ' + name, body: 'Vê a ficha completa do jogo' });
   });
-  await KV.put('tick:state', JSON.stringify(state), { expirationTtl: 3 * 86400 });
+  await kvSave('tick:state', state, prev);
   let sent = 0, dead = 0;
   // Jogos guardados nos favoritos dos Livescores (API-Football, todas as ligas)
   const subs = [];
@@ -67,7 +69,7 @@ export async function onRequestGet({ env }) {
         if (!DONE.includes(p.s) && ['FT', 'AET', 'PEN'].includes(st)) events.push({ ...base, title: '🏁 Final: ' + name, body: 'Vê a ficha completa do jogo' });
       });
     }
-    await KV.put('tick:afstate', JSON.stringify(astate), { expirationTtl: 3 * 86400 });
+    await kvSave('tick:afstate', astate, aprev);
   }
   if (events.length) {
     for (const [k, r] of subs) {

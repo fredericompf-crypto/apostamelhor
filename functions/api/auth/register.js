@@ -1,6 +1,9 @@
 // POST /api/auth/register {email, password, name, adult, terms, marketing} — conta com email e palavra-passe
 import { KVof, json, hashPass, normEmail, validEmail, newId, saveUser, makeSession, publicUser, tooMany } from '../../../lib/auth.js';
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  try { return await handle(ctx); } catch (e) { return json({ ok: false, error: 'O servidor está ocupado. Tenta outra vez daqui a um minuto.' }, 503); }
+}
+async function handle({ request, env }) {
   const KV = KVof(env); if (!KV) return json({ ok: false, error: 'Base de dados ainda não configurada.' }, 503);
   let b; try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'Pedido inválido.' }, 400); }
   const email = normEmail(b.email), name = String(b.name || '').trim().slice(0, 40), pass = String(b.password || '');

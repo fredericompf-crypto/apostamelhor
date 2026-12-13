@@ -10,8 +10,10 @@ export async function onRequestGet(context) {
   if (!env.API_FOOTBALL_KEY) return noKey();
   const st = (await kvGet(env, 'afodds_state')) || { fx: {}, lg: {}, last: 0 };
   if (st.v !== 2) { st.v = 2; st.fx = {}; } // lista de ligas mudou: volta a ler os jogos de cada dia
-  if (Date.now() - (st.last || 0) < 20e3) return new Response(JSON.stringify({ ok: true, skipped: 'cedo demais' }), { headers: JSON_H });
-  st.last = Date.now(); await kvPut(env, 'afodds_state', st);
+  // Trava de 20 s na cache (não gasta escritas no KV, que têm limite diário)
+  const lockKey = new Request('https://apostamelhor.pt/__odds_lock'), cache = caches.default;
+  if (await cache.match(lockKey)) return new Response(JSON.stringify({ ok: true, skipped: 'cedo demais' }), { headers: JSON_H });
+  await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=20' } }));
   const now = Date.now(), dates = [0, 1, 2, 3].map((i) => day(now + i * 864e5));
   const want = new Set(Object.values(LG));
   let calls = 0; const done = []; const MAXC = env.AF_PROXY_URL ? 40 : 3;
@@ -51,6 +53,6 @@ export async function onRequestGet(context) {
   // limpa estado de dias passados
   Object.keys(st.fx).forEach((d) => { if (d < dates[0]) delete st.fx[d]; });
   Object.keys(st.lg).forEach((k) => { if (k.slice(0, 10) < dates[0]) delete st.lg[k]; });
-  await kvPut(env, 'afodds_state', st);
+  if (done.length) await kvPut(env, 'afodds_state', st);
   return new Response(JSON.stringify({ ok: true, calls, done }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
 }

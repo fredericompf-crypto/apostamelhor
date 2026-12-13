@@ -14,7 +14,10 @@ async function verifyGoogle(token, clientId) {
   if (pay.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(pay.iss) || pay.exp < Date.now() / 1000 || !pay.email_verified) throw new Error('claims');
   return pay;
 }
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  try { return await handle(ctx); } catch (e) { return json({ ok: false, error: 'O servidor está ocupado. Tenta outra vez daqui a um minuto.' }, 503); }
+}
+async function handle({ request, env }) {
   const KV = KVof(env); if (!KV) return json({ ok: false, error: 'Base de dados ainda não configurada.' }, 503);
   if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: 'Entrar com Google ainda não está configurado.' }, 503);
   let b; try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'Pedido inválido.' }, 400); }
