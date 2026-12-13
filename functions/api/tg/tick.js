@@ -14,7 +14,12 @@ export async function onRequestGet(context) {
   const env = context.env;
   if (!env.TELEGRAM_BOT_TOKEN) return out({ ok: false, error: 'TELEGRAM_BOT_TOKEN em falta' });
   const u = new URL(context.request.url);
-  if (u.searchParams.has('canais')) { const ch = await channels(env); return out({ ok: true, canais: Object.values(ch) }); }
+  if (u.searchParams.has('canais')) {
+    const me = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getMe')).json().catch(() => ({}));
+    const wh = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getWebhookInfo')).json().catch(() => ({}));
+    const ch = await channels(env);
+    return out({ ok: true, bot: me.ok ? '@' + me.result.username : 'código inválido (' + (me.description || '?') + ')', pendentes: wh.result ? wh.result.pending_update_count : null, canais: Object.values(ch) });
+  }
   const lockKey = new Request('https://apostamelhor.pt/__tg_lock'), cache = caches.default;
   if (await cache.match(lockKey)) return out({ ok: true, skipped: true });
   await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=50' } }));
