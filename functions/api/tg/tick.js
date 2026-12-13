@@ -5,7 +5,7 @@
 // Cada publicação fica marcada no KV, por isso chamar várias vezes nunca repete mensagens.
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
-import { postAll, msgTips, msgResults, msgMonth, channels } from '../../../lib/tg.js';
+import { postAll, msgTips, msgResults, msgMonth, channels, langOf } from '../../../lib/tg.js';
 const SINCE = '2026-12-08';
 const lisbon = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
 const hourLx = () => +new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Lisbon' }).slice(0, 2);
@@ -17,8 +17,20 @@ export async function onRequestGet(context) {
   if (u.searchParams.has('canais')) {
     const me = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getMe')).json().catch(() => ({}));
     const wh = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getWebhookInfo')).json().catch(() => ({}));
-    const ch = await channels(env);
-    return out({ ok: true, bot: me.ok ? '@' + me.result.username : 'código inválido (' + (me.description || '?') + ')', pendentes: wh.result ? wh.result.pending_update_count : null, canais: Object.values(ch) });
+    let ch = await channels(env);
+    // ?add=@canal1,@canal2 — junta canais públicos onde o bot já é administrador (a língua sai do nome do canal)
+    const add = (u.searchParams.get('add') || '').split(',').map((x) => x.trim()).filter((x) => /^@[A-Za-z0-9_]{4,40}$/.test(x)).slice(0, 10), res = {};
+    if (add.length && me.ok) {
+      for (const c of add) {
+        const g = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getChat?chat_id=' + encodeURIComponent(c))).json().catch(() => ({}));
+        if (!g.ok) { res[c] = 'não existe'; continue; }
+        const m = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getChatMember?chat_id=' + g.result.id + '&user_id=' + me.result.id)).json().catch(() => ({}));
+        if (!m.ok || m.result.status !== 'administrator' || m.result.can_post_messages === false) { res[c] = 'o bot não é administrador'; continue; }
+        ch[String(g.result.id)] = { lang: langOf(g.result.title), title: g.result.title || c }; res[c] = 'ok';
+      }
+      await kvPut(env, 'tg_channels', ch);
+    }
+    return out({ ok: true, add: res, bot: me.ok ? '@' + me.result.username : 'código inválido (' + (me.description || '?') + ')', pendentes: wh.result ? wh.result.pending_update_count : null, canais: Object.values(ch) });
   }
   const lockKey = new Request('https://apostamelhor.pt/__tg_lock'), cache = caches.default;
   if (await cache.match(lockKey)) return out({ ok: true, skipped: true });
