@@ -2,6 +2,7 @@
 // Pode ser chamado por qualquer um (corre no máximo uma vez a cada 50 segundos) e é chamado de 5 em 5 minutos pelo GitHub Actions.
 import { JSON_H, fdGet } from '../../../lib/cf-shared.js';
 import { sendPush } from '../../../lib/webpush.js';
+import { sendFcm } from '../../../lib/fcm.js';
 const COMPS = 'PPL,PL,PD,SA,BL1,FL1,CL,DED,ELC,BSA';
 const LIVE = ['IN_PLAY', 'PAUSED', 'LIVE'];
 export async function onRequestGet({ env }) {
@@ -34,10 +35,15 @@ export async function onRequestGet({ env }) {
   if (events.length) {
     let cursor; const subs = [];
     do { const l = await KV.list({ prefix: 'sub:', cursor }); cursor = l.list_complete ? null : l.cursor; for (const k of l.keys) { const r = await KV.get(k.name, 'json'); if (r) subs.push([k.name, r]); } } while (cursor);
+    // App nativa (iOS e Android): tokens do Firebase, se o segredo FCM_SERVICE_ACCOUNT estiver configurado
+    if (env.FCM_SERVICE_ACCOUNT) {
+      let c2; do { const l = await KV.list({ prefix: 'nat:', cursor: c2 }); c2 = l.list_complete ? null : l.cursor; for (const k of l.keys) { const r = await KV.get(k.name, 'json'); if (r) subs.push([k.name, Object.assign({ native: true }, r)]); } } while (c2);
+    }
     for (const [k, r] of subs) {
       for (const e of events) {
         if (!(r.matches.includes(e.mid) || r.teams.includes(e.hid) || r.teams.includes(e.aid) || r.comps.includes(e.c))) continue;
-        const code = await sendPush(KV, r.sub, { title: e.title, body: e.body, url: '/?jogo=' + e.mid, tag: 'jogo-' + e.mid });
+        const msg = { title: e.title, body: e.body, url: (r.native ? '/app?jogo=' : '/?jogo=') + e.mid, tag: 'jogo-' + e.mid };
+        const code = r.native ? await sendFcm(env, KV, r.token, msg).catch(() => 0) : await sendPush(KV, r.sub, msg);
         if (code === 404 || code === 410) { await KV.delete(k); dead++; break; }
         sent++;
       }

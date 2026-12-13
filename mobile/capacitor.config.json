@@ -1,0 +1,18 @@
+{
+  "appId": "pt.apostamelhor.app",
+  "appName": "apostamelhor",
+  "webDir": "www",
+  "server": {
+    "url": "https://apostamelhor.pt/app?origem=app",
+    "errorPath": "offline.html",
+    "allowNavigation": ["apostamelhor.pt", "*.apostamelhor.pt", "accounts.google.com"]
+  },
+  "backgroundColor": "#0E1116",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0E1116" },
+  "ios": { "contentInset": "never", "backgroundColor": "#0E1116", "limitsNavigationsToAppBoundDomains": false, "scheme": "apostamelhor" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#0E1116", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0E1116", "overlaysWebView": false },
+    "FirebaseMessaging": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

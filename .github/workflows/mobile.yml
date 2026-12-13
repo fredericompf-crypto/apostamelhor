@@ -1,0 +1,86 @@
+# Compila a app nativa (Capacitor) para Android e iPhone.
+# Android: APK (instalação direta, publicado em apostamelhor.pt/downloads/apostamelhor.apk) e AAB (para a Google Play).
+# iPhone: compilação de verificação para o simulador; a versão para a App Store precisa da conta Apple Developer (ver docs/apps-nativas.md).
+# Segredos no GitHub (Settings > Secrets and variables > Actions), todos postos pelo Ola:
+#   ANDROID_KEYSTORE_PASSWORD  palavra-passe longa (20+ caracteres) da chave de assinatura Android
+#   GOOGLE_SERVICES_JSON       (opcional) conteúdo do google-services.json do Firebase, para as notificações no Android
+#   GOOGLE_SERVICE_INFO_PLIST  (opcional) conteúdo do GoogleService-Info.plist do Firebase, para as notificações no iPhone
+name: Apps nativas
+on:
+  workflow_dispatch:
+  push:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - name: Dependências
+        working-directory: mobile
+        env: { GS: '${{ secrets.GOOGLE_SERVICES_JSON }}' }
+        run: |
+          npm ci --no-audit --no-fund
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "Firebase ligado (notificações)"; else echo "Sem google-services.json: app compilada sem notificações nativas"; npm uninstall --no-audit --no-fund @capacitor-firebase/messaging firebase; fi
+          npx cap sync android
+      - name: Chave de assinatura (cria na primeira vez)
+        env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
+        run: |
+          if [ -z "$P" ]; then echo "Sem ANDROID_KEYSTORE_PASSWORD: só a versão de teste (debug) é compilada"; exit 0; fi
+          if [ ! -f mobile/keystore.p12 ]; then
+            keytool -genkeypair -v -storetype PKCS12 -keystore mobile/keystore.p12 -alias apostamelhor -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$P" -keypass "$P" -dname "CN=apostamelhor.pt, O=Sunset Jungle - Unipessoal Lda, L=Cascais, C=PT"
+          fi
+          FP=$(keytool -list -v -keystore mobile/keystore.p12 -alias apostamelhor -storepass "$P" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"pt.apostamelhor.app","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > mobile/assetlinks.json
+          echo SIGNED=1 >> $GITHUB_ENV
+      - name: Compilar
+        working-directory: mobile/android
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/mobile/keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          if [ "$SIGNED" = "1" ]; then ./gradlew --no-daemon assembleRelease bundleRelease; else unset KEYSTORE_FILE; ./gradlew --no-daemon assembleDebug; fi
+      - name: Publicar APK no site
+        if: env.SIGNED == '1' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p downloads
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk downloads/apostamelhor.apk
+          git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
+          git add downloads/apostamelhor.apk mobile/assetlinks.json mobile/keystore.p12
+          git commit -m "App Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
+          git pull --rebase && git push
+      - uses: actions/upload-artifact@v4
+        with: { name: apostamelhor-android, path: 'mobile/android/app/build/outputs/**/*.a*' }
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Dependências
+        working-directory: mobile
+        env: { GP: '${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}' }
+        run: |
+          npm ci --no-audit --no-fund
+          if [ -n "$GP" ]; then printf '%s' "$GP" > ios/App/App/GoogleService-Info.plist; else npm uninstall --no-audit --no-fund @capacitor-firebase/messaging firebase; fi
+          npx cap sync ios
+      - name: Compilar para o simulador (verificação, sem assinatura)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tail -40
+          cd build/Build/Products/Release-iphonesimulator && zip -qr ../../../../apostamelhor-simulador.zip App.app
+      - uses: actions/upload-artifact@v4
+        with: { name: apostamelhor-ios-simulador, path: 'mobile/ios/App/apostamelhor-simulador.zip' }
