@@ -1,0 +1,12 @@
+{
+  "appId": "app.tipora.tips",
+  "appName": "Tipora",
+  "webDir": "www",
+  "backgroundColor": "#0E1B2E",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0E1B2E" },
+  "ios": { "contentInset": "never", "backgroundColor": "#0E1B2E" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0E1B2E", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0E1B2E", "overlaysWebView": false }
+  }
+}

@@ -1,0 +1,57 @@
+# Compila a app Tipora (Android). Mesma palavra-passe de assinatura do segredo ANDROID_KEYSTORE_PASSWORD, chave própria (tipora/keystore.p12).
+name: Tipora
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tipora/**', '.github/workflows/tipora.yml']
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Android SDK (já vem no runner)
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > tipora/android/local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Dependências
+        working-directory: tipora
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+      - name: Chave de assinatura (cria na primeira vez)
+        env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
+        run: |
+          if [ -z "$P" ]; then echo "Sem ANDROID_KEYSTORE_PASSWORD: só a versão de teste"; exit 0; fi
+          if [ ! -f tipora/keystore.p12 ]; then
+            keytool -genkeypair -v -storetype PKCS12 -keystore tipora/keystore.p12 -alias tipora -keyalg RSA -keysize 4096 -validity 10000 \
+              -storepass "$P" -keypass "$P" -dname "CN=Tipora, O=Sunset Jungle - Unipessoal Lda, L=Cascais, C=PT"
+          fi
+          keytool -list -v -keystore tipora/keystore.p12 -alias tipora -storepass "$P" | grep -E 'SHA1:|SHA256:' | sed 's/^\s*/IMPRESSAO /'
+          echo SIGNED=1 >> $GITHUB_ENV
+      - name: Compilar
+        working-directory: tipora/android
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/tipora/keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          if [ "$SIGNED" = "1" ]; then ./gradlew --no-daemon assembleRelease bundleRelease; else unset KEYSTORE_FILE; ./gradlew --no-daemon assembleDebug; fi
+      - name: Publicar APK de teste
+        if: env.SIGNED == '1' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p downloads
+          cp tipora/android/app/build/outputs/apk/release/app-release.apk downloads/tipora.apk
+          git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
+          git add downloads/tipora.apk tipora/keystore.p12
+          git commit -m "Tipora Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
+          git pull --rebase && git push
+      - uses: actions/upload-artifact@v4
+        with: { name: tipora-android, path: 'tipora/android/app/build/outputs/**/*.a*' }
