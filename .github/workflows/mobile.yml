@@ -31,7 +31,7 @@ jobs:
         env: { GS: '${{ secrets.GOOGLE_SERVICES_JSON }}' }
         run: |
           npm ci --no-audit --no-fund
-          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "Firebase ligado (notificações)"; else echo "Sem google-services.json: app compilada sem notificações nativas"; npm uninstall --no-audit --no-fund @capacitor-firebase/messaging firebase; fi
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "Firebase ligado (notificações)"; else echo "Sem google-services.json: app compilada sem notificações nativas"; npm uninstall --no-audit --no-fund @capacitor-firebase/messaging @capacitor-firebase/authentication firebase; fi
           npx cap sync android
       - name: Chave de assinatura (cria na primeira vez)
         env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }
@@ -42,6 +42,8 @@ jobs:
               -storepass "$P" -keypass "$P" -dname "CN=apostamelhor.pt, O=Sunset Jungle - Unipessoal Lda, L=Cascais, C=PT"
           fi
           FP=$(keytool -list -v -keystore mobile/keystore.p12 -alias apostamelhor -storepass "$P" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          F1=$(keytool -list -v -keystore mobile/keystore.p12 -alias apostamelhor -storepass "$P" | grep -m1 'SHA1:' | sed 's/.*SHA1: *//')
+          echo "IMPRESSAO_SHA1=$F1"; echo "IMPRESSAO_SHA256=$FP"
           printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"pt.apostamelhor.app","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > mobile/assetlinks.json
           echo SIGNED=1 >> $GITHUB_ENV
       - name: Compilar
@@ -77,7 +79,7 @@ jobs:
         env: { GP: '${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}' }
         run: |
           npm ci --no-audit --no-fund
-          if [ -n "$GP" ]; then printf '%s' "$GP" > ios/App/App/GoogleService-Info.plist; else npm uninstall --no-audit --no-fund @capacitor-firebase/messaging firebase; fi
+          if [ -n "$GP" ]; then printf '%s' "$GP" > ios/App/App/GoogleService-Info.plist; else npm uninstall --no-audit --no-fund @capacitor-firebase/messaging @capacitor-firebase/authentication firebase; fi
           npx cap sync ios
       - name: Compilar para o simulador (verificação, sem assinatura)
         working-directory: mobile/ios/App

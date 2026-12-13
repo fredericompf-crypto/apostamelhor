@@ -1,5 +1,5 @@
 // POST /api/auth/google {credential, adult, terms, marketing} — entrar com Google (token do Google Identity Services, verificado aqui)
-import { KVof, json, normEmail, newId, saveUser, makeSession, publicUser } from '../../../lib/auth.js';
+import { KVof, json, normEmail, newId, saveUser, makeSession, publicUser, googleClient } from '../../../lib/auth.js';
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function verifyGoogle(token, clientId) {
   const [h, p, s] = String(token || '').split('.');
@@ -19,9 +19,8 @@ export async function onRequestPost(ctx) {
 }
 async function handle({ request, env }) {
   const KV = KVof(env); if (!KV) return json({ ok: false, error: 'Base de dados ainda não configurada.' }, 503);
-  if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: 'Entrar com Google ainda não está configurado.' }, 503);
   let b; try { b = await request.json(); } catch (e) { return json({ ok: false, error: 'Pedido inválido.' }, 400); }
-  let g; try { g = await verifyGoogle(b.credential, env.GOOGLE_CLIENT_ID); } catch (e) { return json({ ok: false, error: 'Não foi possível confirmar a conta Google.' }, 401); }
+  let g; try { g = await verifyGoogle(b.credential, googleClient(env)); } catch (e) { return json({ ok: false, error: 'Não foi possível confirmar a conta Google.' }, 401); }
   const email = normEmail(g.email), id = await KV.get('email:' + email);
   let u = id ? await KV.get('user:' + id, 'json') : null;
   if (!u) {
