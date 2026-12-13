@@ -1,0 +1,56 @@
+// /api/tg/tick — chamado de 5 em 5 minutos. Publica nos canais de Telegram da Tipora:
+//  1) as apostas do dia, quando há pelo menos 8 ou já passa das 10h de Lisboa (e depois as que forem acrescentadas);
+//  2) os resultados do dia, quando todas as apostas estão acertadas;
+//  3) no dia 1 de cada mês (a partir das 9h), o lucro do mês que fechou.
+// Cada publicação fica marcada no KV, por isso chamar várias vezes nunca repete mensagens.
+import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
+import { settleDay } from '../../../lib/tips.js';
+import { postAll, msgTips, msgResults, msgMonth, channels } from '../../../lib/tg.js';
+const SINCE = '2026-12-08';
+const lisbon = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
+const hourLx = () => +new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Lisbon' }).slice(0, 2);
+const out = (o) => new Response(JSON.stringify(o), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+export async function onRequestGet(context) {
+  const env = context.env;
+  if (!env.TELEGRAM_BOT_TOKEN) return out({ ok: false, error: 'TELEGRAM_BOT_TOKEN em falta' });
+  const u = new URL(context.request.url);
+  if (u.searchParams.has('canais')) { const ch = await channels(env); return out({ ok: true, canais: Object.values(ch) }); }
+  const lockKey = new Request('https://apostamelhor.pt/__tg_lock'), cache = caches.default;
+  if (await cache.match(lockKey)) return out({ ok: true, skipped: true });
+  await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=50' } }));
+  const done = [], now = Date.now(), today = lisbon(now), yest = lisbon(now - 86400e3);
+  // 1) Apostas do dia
+  const day = await kvGet(env, 'tips_' + today);
+  if (day && day.picks && day.picks.length) {
+    const sent = (await kvGet(env, 'tg_tips_' + today)) || [];
+    const fresh = day.picks.filter((p) => sent.indexOf(p.src + p.id) < 0 && Date.parse(p.utc) > now + 10 * 60e3);
+    if (fresh.length && (sent.length || day.picks.length >= 8 || hourLx() >= 10)) {
+      const n = await postAll(env, (l) => msgTips(l, today, fresh));
+      if (n) { await kvPut(env, 'tg_tips_' + today, sent.concat(fresh.map((p) => p.src + p.id))); done.push('tips:' + fresh.length + '→' + n); }
+    }
+  }
+  // 2) Resultados (ontem e hoje), quando já não há nada por acertar
+  for (const d of [yest, today]) {
+    if (await kvGet(env, 'tg_res_' + d)) continue;
+    let dd = await kvGet(env, 'tips_' + d); if (!dd || !dd.picks || !dd.picks.length) continue;
+    if (!(await kvGet(env, 'tg_tips_' + d))) continue; // só fecha dias que foram publicados
+    dd = await settleDay(context, d, dd);
+    if (dd.picks.some((p) => !p.res)) continue;
+    const n = await postAll(env, (l) => msgResults(l, d, dd.picks));
+    if (n) { await kvPut(env, 'tg_res_' + d, 1); done.push('res:' + d); }
+  }
+  // 3) Mês fechado
+  if (today.slice(8) === '01' && hourLx() >= 9) {
+    const pm = lisbon(now - 2 * 86400e3).slice(0, 7);
+    if (!(await kvGet(env, 'tg_month_' + pm))) {
+      const idx = ((await kvGet(env, 'tips_index')) || []).filter((d) => d >= SINCE && d.slice(0, 7) === pm);
+      const days = [];
+      for (const d of idx) { const dd = await kvGet(env, 'tips_' + d); if (dd && dd.picks) days.push({ d, picks: dd.picks }); }
+      if (days.length) {
+        const n = await postAll(env, (l) => msgMonth(l, pm, days));
+        if (n) { await kvPut(env, 'tg_month_' + pm, 1); done.push('month:' + pm); }
+      }
+    }
+  }
+  return out({ ok: true, done });
+}

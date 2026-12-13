@@ -9,8 +9,10 @@ const PRIVACY = `<h1>Privacy policy</h1><p>Last updated: 13 December 2026</p>
 <h2>Your rights</h2><p>Under the GDPR you may ask us about any data we hold, and ask for it to be corrected or deleted, by writing to the address above. You can also complain to the Portuguese data protection authority (CNPD).</p>
 <h2>Gambling</h2><p>Tipora provides football tips for information and entertainment. It does not take bets. Please gamble responsibly and only with licensed operators.</p>`;
 const SUPPORT = `<h1>Support</h1><p>Questions, problems or suggestions about Tipora? Write to <a href="mailto:afiliados@apostamelhor.pt">afiliados@apostamelhor.pt</a> and we will reply within 2 working days.</p><p>Tipora is published by Sunset Jungle, Unipessoal, Lda, Rua dos Sabugueiros 1, 2755-118 Alcabideche, Portugal.</p><p><b>18+</b> · Gamble responsibly. If gambling is causing you problems, seek help from your local support service.</p>`;
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   const p = new URL(request.url).pathname.replace(/\/+$/, '');
+  // Ligação usada nos canais de Telegram: loja da Google quando houver (TIPORA_PLAY_URL), até lá o APK
+  if (p === '/tipora/app') return Response.redirect(env.TIPORA_PLAY_URL || 'https://apostamelhor.pt/downloads/tipora.apk', 302);
   if (p === '/tipora/privacy') return page('Privacy policy', PRIVACY);
   if (p === '/tipora/support' || p === '/tipora') return page('Support', SUPPORT);
   return new Response('Not found', { status: 404 });

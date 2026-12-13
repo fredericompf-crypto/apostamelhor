@@ -11,3 +11,4 @@ jobs:
     steps:
       - run: curl -fsS --max-time 60 https://apostamelhor.pt/api/push/tick || true
       - run: curl -fsS --max-time 90 https://apostamelhor.pt/api/odds-refresh || true
+      - run: curl -fsS --max-time 60 https://apostamelhor.pt/api/tg/tick || true
