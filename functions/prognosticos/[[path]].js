@@ -58,7 +58,7 @@ const page = ({ title, desc, canon, body, ld }) => `<!DOCTYPE html><html lang="p
 <style>${CSS}</style>${(ld || []).map((x) => '<script type="application/ld+json">' + JSON.stringify(x).replace(/</g, '\\u003c') + '</script>').join('')}</head><body>
 <header class="top"><div class="in"><a class="logo" href="/"><i>▮</i>apostamelhor</a><nav><a href="/">⚽ Jogos</a><a href="/prognosticos/">🔮 Prognósticos</a><a href="/apostas-do-dia">🎯 Apostas do dia</a><a href="/bonus">🎁 Bónus</a><a href="/casas">🏦 Casas de apostas</a><a href="/escola">🎓 Escola</a></nav></div></header>
 <main class="wrap">${body}
-<p class="rg">18+ · Joga com responsabilidade. Se o jogo deixou de ser diversão, liga para a Linha 1414 (gratuita e confidencial) ou pede a autoexclusão no SRIJ.<br>Só mostramos operadores licenciados pelo SRIJ. Os prognósticos são estimativas estatísticas, não garantias. Odds sujeitas a alteração.</p></main></body></html>`;
+<p class="rg">18+ · Joga com responsabilidade. Se o jogo deixou de ser diversão, liga para a Linha 1414 (gratuita e confidencial) ou pede a autoexclusão no SRIJ.<br>Só mostramos operadores licenciados pelo SRIJ. Os prognósticos são estimativas estatísticas, não garantias. Odds sujeitas a alteração.</p></main><script src="/consent.js" defer></script></body></html>`;
 
 const html = (s, ttl, status) => new Response(s, { status: status || 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=' + (ttl || 900) } });
 const iso = (t) => new Date(t).toISOString().slice(0, 10);

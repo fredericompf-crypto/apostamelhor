@@ -29,7 +29,23 @@
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var ok = b.getAttribute('data-c') === '1'; set(ok ? 'yes' : 'no'); d.remove(); if (ok) loadPixel(); });
     document.body.appendChild(d);
   }
+  // Página aberta dentro da app (apostamelhor.pt/app): sem cabeçalho/rodapé do site; links para fora abrem no browser da app
+  var EMB = false;
+  try { EMB = window.self !== window.top && window.top.location.origin === location.origin && /^\/app/.test(window.top.location.pathname); } catch (e) {}
+  if (EMB) {
+    var st = document.createElement('style');
+    st.textContent = 'body>header,body header:first-of-type,body footer,.amnav,header.top{display:none!important}html,body{background:#F2F4F7!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var PAGES = /^\/(bonus|casas|casinos|escola|ferramentas|sobre|privacidade|prognosticos)(\/|\.html|$)/;
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+      var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (er) { return; }
+      if (!/^https?:$/.test(u.protocol)) return;
+      if (u.origin !== location.origin) { e.preventDefault(); e.stopPropagation(); window.top.postMessage({ amOpen: u.href }, location.origin); return; }
+      if (!PAGES.test(u.pathname)) { e.preventDefault(); e.stopPropagation(); window.top.postMessage({ amHome: 1 }, location.origin); }
+    }, true);
+  }
   window.amCookies = function () { set(''); banner(); }; // para reabrir a escolha (ex.: link no rodapé)
-  function start() { var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') banner(); }
+  function start() { if (EMB) return; var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') banner(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
