@@ -3,15 +3,22 @@
   "private": true,
   "version": "1.0.0",
   "description": "Tipora — apostas do dia (mesmas do apostamelhor.pt) em 5 línguas. App Capacitor com o conteúdo dentro da app.",
-  "scripts": { "sync": "cap sync" },
+  "scripts": {
+    "sync": "cap sync"
+  },
   "dependencies": {
+    "@capacitor-firebase/messaging": "^8.7.0",
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/splash-screen": "^9.0.2",
-    "@capacitor/status-bar": "^9.0.2"
+    "@capacitor/status-bar": "^9.0.2",
+    "firebase": "^12.19.0"
   },
-  "devDependencies": { "@capacitor/assets": "^4.0.0", "@capacitor/cli": "^9.2.0" }
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
 }

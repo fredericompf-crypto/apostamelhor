@@ -22,8 +22,10 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Dependências
         working-directory: tipora
+        env: { GS: '${{ secrets.TIPORA_GOOGLE_SERVICES_JSON }}' }
         run: |
           npm ci --no-audit --no-fund
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "Firebase ligado (notificações)"; else echo "Sem TIPORA_GOOGLE_SERVICES_JSON: app sem notificações"; npm uninstall --no-audit --no-fund @capacitor-firebase/messaging firebase; fi
           npx cap sync android
       - name: Chave de assinatura (cria na primeira vez)
         env: { P: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}' }

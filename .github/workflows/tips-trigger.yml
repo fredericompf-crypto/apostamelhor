@@ -1,0 +1,35 @@
+# Abre a página das apostas do dia de manhã e à tarde, para as apostas ficarem escolhidas e publicadas
+# (e o aviso da Tipora ser enviado) mesmo que ainda ninguém tenha visitado o site.
+name: Apostas do dia (publicar)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 7 * * *'
+    - cron: '7 11 * * *'
+    - cron: '7 15 * * *'
+permissions:
+  contents: read
+jobs:
+  abrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Abrir apostamelhor.pt/apostas-do-dia
+        run: |
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          cat > abrir.mjs <<'JS'
+          import { chromium } from 'playwright';
+          const b = await chromium.launch();
+          const p = await b.newPage();
+          await p.goto('https://apostamelhor.pt/apostas-do-dia?origem=publicar', { waitUntil: 'domcontentloaded', timeout: 60000 });
+          await p.waitForTimeout(75000);
+          const d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
+          const r = await p.evaluate(async (d) => (await fetch('/api/tips/day?d=' + d)).json(), d);
+          console.log('Apostas de', d, ':', r.picks ? r.picks.length : 0);
+          await b.close();
+          JS
+          node abrir.mjs

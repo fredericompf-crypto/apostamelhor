@@ -3,10 +3,30 @@
   "appName": "Tipora",
   "webDir": "www",
   "backgroundColor": "#13213C",
-  "android": { "allowMixedContent": false, "backgroundColor": "#13213C" },
-  "ios": { "contentInset": "never", "backgroundColor": "#13213C" },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#13213C"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#13213C"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#13213C", "showSpinner": false },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#13213C", "overlaysWebView": false }
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#13213C",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#13213C",
+      "overlaysWebView": false
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
+    }
   }
 }

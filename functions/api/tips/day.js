@@ -3,6 +3,17 @@
 // POST {d, picks} → guarda as sugestões do dia (só hoje). As já guardadas nunca mudam; jogos novos que ainda não começaram completam a lista até MAXP
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
+import { sendTopic } from '../../../lib/fcm.js';
+// Aviso da Tipora quando as apostas do dia ficam publicadas (um tópico por língua)
+const TP = { en: ['Today\'s tips are in', '{n} tips · first kick-off {t}'], es: ['Ya están los pronósticos de hoy', '{n} pronósticos · primer partido a las {t}'], it: ['Ecco i pronostici di oggi', '{n} pronostici · prima partita alle {t}'], de: ['Die Tipps von heute sind da', '{n} Tipps · erster Anstoß {t}'], pt: ['Já há apostas do dia', '{n} apostas · primeiro jogo às {t}'] };
+const TZ = { en: 'Europe/London', es: 'Europe/Madrid', it: 'Europe/Rome', de: 'Europe/Berlin', pt: 'Europe/Lisbon' };
+async function notifyTips(env, picks) {
+  const first = picks.map((p) => Date.parse(p.utc)).filter(Boolean).sort((a, b) => a - b)[0];
+  for (const l of Object.keys(TP)) {
+    const t = first ? new Date(first).toLocaleTimeString(l === 'en' ? 'en-GB' : l, { hour: '2-digit', minute: '2-digit', timeZone: TZ[l] }) : '';
+    try { await sendTopic(env, env.DB, 'tips_' + l, { title: TP[l][0], body: TP[l][1].replace('{n}', picks.length).replace('{t}', t), tag: 'tips-day' }); } catch (e) {}
+  }
+}
 // Máximo de sugestões por dia (o cliente também limita)
 const MAXP = 20;
 const lisbonToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
@@ -37,6 +48,7 @@ export async function onRequestPost(context) {
   }
   if (fut.length < 3) return out({ ok: false, error: 'sugestões insuficientes' }, 400);
   await kvPut(env, 'tips_' + d, { created: new Date().toISOString(), picks: fut.slice(0, MAXP) });
+  context.waitUntil(notifyTips(env, fut.slice(0, MAXP)));
   const idx = (await kvGet(env, 'tips_index')) || [];
   if (idx.indexOf(d) < 0) { idx.push(d); idx.sort(); await kvPut(env, 'tips_index', idx.slice(-120)); }
   return out({ ok: true, saved: true, n: picks.length });
