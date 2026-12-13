@@ -3,6 +3,7 @@
 import { JSON_H, fdGet } from '../../../lib/cf-shared.js';
 import { sendPush } from '../../../lib/webpush.js';
 import { sendFcm } from '../../../lib/fcm.js';
+import { afGet } from '../../../lib/af.js';
 const COMPS = 'PPL,PL,PD,SA,BL1,FL1,CL,DED,ELC,BSA';
 const LIVE = ['IN_PLAY', 'PAUSED', 'LIVE'];
 export async function onRequestGet({ env }) {
@@ -32,17 +33,48 @@ export async function onRequestGet({ env }) {
   });
   await KV.put('tick:state', JSON.stringify(state), { expirationTtl: 3 * 86400 });
   let sent = 0, dead = 0;
-  if (events.length) {
-    let cursor; const subs = [];
+  // Jogos guardados nos favoritos dos Livescores (API-Football, todas as ligas)
+  const subs = [];
+  {
+    let cursor;
     do { const l = await KV.list({ prefix: 'sub:', cursor }); cursor = l.list_complete ? null : l.cursor; for (const k of l.keys) { const r = await KV.get(k.name, 'json'); if (r) subs.push([k.name, r]); } } while (cursor);
     // App nativa (iOS e Android): tokens do Firebase, se o segredo FCM_SERVICE_ACCOUNT estiver configurado
     if (env.FCM_SERVICE_ACCOUNT) {
       let c2; do { const l = await KV.list({ prefix: 'nat:', cursor: c2 }); c2 = l.list_complete ? null : l.cursor; for (const k of l.keys) { const r = await KV.get(k.name, 'json'); if (r) subs.push([k.name, Object.assign({ native: true }, r)]); } } while (c2);
     }
+  }
+  const afIds = [...new Set(subs.flatMap(([, r]) => r.afm || []))];
+  if (afIds.length && env.API_FOOTBALL_KEY) {
+    const aprev = (await KV.get('tick:afstate', 'json')) || {}, astate = {};
+    const DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO', 'CANC', 'ABD'], AFL = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT', 'SUSP'];
+    // Não volta a perguntar por jogos já terminados nem por jogos que só começam daqui a mais de 10 minutos
+    const wait = (p) => p && (p.done || (p.s === 'NS' && p.k && p.k - Date.now() > 600000));
+    const todo = afIds.filter((id) => !wait(aprev[id]));
+    afIds.forEach((id) => { if (wait(aprev[id])) astate[id] = aprev[id]; });
+    for (let i = 0; i < todo.length; i += 20) {
+      let d; try { d = await afGet(env, '/fixtures?ids=' + todo.slice(i, i + 20).join('-'), { noRetry: true }); } catch (e) { todo.slice(i, i + 20).forEach((id) => { if (aprev[id]) astate[id] = aprev[id]; }); continue; }
+      (d.response || []).forEach((f) => {
+        const id = f.fixture.id, st = f.fixture.status.short, h = f.goals.home || 0, a = f.goals.away || 0, p = aprev[id];
+        astate[id] = { s: st, h, a, k: f.fixture.timestamp ? f.fixture.timestamp * 1000 : 0, done: DONE.includes(st) };
+        if (!p) return;
+        const H = f.teams.home.name, A = f.teams.away.name, name = H + ' ' + h + '–' + a + ' ' + A, base = { afm: id };
+        if (!AFL.includes(p.s) && !DONE.includes(p.s) && AFL.includes(st)) events.push({ ...base, title: '▶️ Começou: ' + H + ' – ' + A, body: (f.league && f.league.name ? f.league.name + ' · ' : '') + 'Acompanha nos Livescores' });
+        if (h + a > p.h + p.a) {
+          const g = (f.events || []).filter((x) => x.type === 'Goal').slice(-1)[0];
+          events.push({ ...base, title: '⚽ Golo! ' + name, body: g && g.player && g.player.name ? g.player.name + (g.time && g.time.elapsed ? " (" + g.time.elapsed + (g.time.extra ? '+' + g.time.extra : '') + "')" : '') + (g.detail === 'Penalty' ? ', de penálti' : g.detail === 'Own Goal' ? ', na própria baliza' : '') : 'Vê o jogo nos Livescores' });
+        }
+        if (p.s !== 'HT' && st === 'HT') events.push({ ...base, title: '⏸️ Intervalo: ' + name, body: 'Estatísticas ao intervalo no apostamelhor' });
+        if (!DONE.includes(p.s) && ['FT', 'AET', 'PEN'].includes(st)) events.push({ ...base, title: '🏁 Final: ' + name, body: 'Vê a ficha completa do jogo' });
+      });
+    }
+    await KV.put('tick:afstate', JSON.stringify(astate), { expirationTtl: 3 * 86400 });
+  }
+  if (events.length) {
     for (const [k, r] of subs) {
       for (const e of events) {
-        if (!(r.matches.includes(e.mid) || r.teams.includes(e.hid) || r.teams.includes(e.aid) || r.comps.includes(e.c))) continue;
-        const msg = { title: e.title, body: e.body, url: (r.native ? '/app?jogo=' : '/?jogo=') + e.mid, tag: 'jogo-' + e.mid };
+        if (e.afm ? !(r.afm || []).includes(e.afm) : !(r.matches.includes(e.mid) || r.teams.includes(e.hid) || r.teams.includes(e.aid) || r.comps.includes(e.c))) continue;
+        const jid = e.afm ? 'a' + e.afm : e.mid;
+        const msg = { title: e.title, body: e.body, url: (r.native ? '/app?jogo=' : '/?jogo=') + jid, tag: 'jogo-' + jid };
         const code = r.native ? await sendFcm(env, KV, r.token, msg).catch(() => 0) : await sendPush(KV, r.sub, msg);
         if (code === 404 || code === 410) { await KV.delete(k); dead++; break; }
         sent++;

@@ -11,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   const s = b && b.sub;
   if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || !s.keys || !s.keys.p256dh || !s.keys.auth) return bad('subscrição inválida');
   const comps = Array.isArray(b.comps) ? b.comps.filter((c) => /^[A-Z0-9]{2,4}$/.test(c)).slice(0, 12) : [];
-  const rec = { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, teams: ids(b.teams, 40), matches: ids(b.matches, 60), comps, daily: !!b.daily, updated: new Date().toISOString() };
+  const rec = { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, teams: ids(b.teams, 40), matches: ids(b.matches, 60), afm: ids(b.afm, 60), comps, daily: !!b.daily, updated: new Date().toISOString() };
   await env.PUSH.put(await subKey(s.endpoint), JSON.stringify(rec));
   return new Response(JSON.stringify({ ok: true }), { headers: JSON_H });
 }
