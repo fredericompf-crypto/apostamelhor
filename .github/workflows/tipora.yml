@@ -55,6 +55,6 @@ jobs:
           git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
           git add -A downloads/ tipora/keystore.p12
           git commit -m "Tipora Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
-          git pull --rebase && git push
+          git checkout -- tipora/package.json tipora/package-lock.json 2>/dev/null; git pull --rebase --autostash && git push
       - uses: actions/upload-artifact@v4
         with: { name: tipora-android, path: 'tipora/android/app/build/outputs/**/*.a*' }
