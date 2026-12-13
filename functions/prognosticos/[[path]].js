@@ -56,7 +56,7 @@ const page = ({ title, desc, canon, body, ld }) => `<!DOCTYPE html><html lang="p
 <meta name="theme-color" content="#14181F"><link rel="icon" href="/icons/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>${CSS}</style>${(ld || []).map((x) => '<script type="application/ld+json">' + JSON.stringify(x).replace(/</g, '\\u003c') + '</script>').join('')}</head><body>
-<header class="top"><div class="in"><a class="logo" href="/"><i>▮</i>apostamelhor</a><nav><a href="/">⚽ Jogos</a><a href="/prognosticos/">🔮 Prognósticos</a><a href="/apostas-do-dia">🎯 Apostas do dia</a><a href="/bonus">🎁 Bónus</a><a href="/casas">🏦 Casas de apostas</a><a href="/escola">🎓 Escola</a></nav></div></header>
+<header class="top"><div class="in"><a class="logo" href="/"><i>▮</i>apostamelhor</a><nav><a href="/">⚽ Jogos</a><a href="/prognosticos/">🔍 Análises</a><a href="/apostas-do-dia">🎯 Apostas do dia</a><a href="/bonus">🎁 Bónus</a><a href="/casas">🏦 Casas de apostas</a><a href="/escola">🎓 Escola</a></nav></div></header>
 <main class="wrap">${body}
 <p class="rg">18+ · Joga com responsabilidade. Se o jogo deixou de ser diversão, liga para a Linha 1414 (gratuita e confidencial) ou pede a autoexclusão no SRIJ.<br>Só mostramos operadores licenciados pelo SRIJ. Os prognósticos são estimativas estatísticas, não garantias. Odds sujeitas a alteração.</p></main><script src="/consent.js" defer></script></body></html>`;
 
@@ -135,8 +135,8 @@ async function gamePage(context, slug) {
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   ];
   const logo = (side) => I && I[side] && I[side].logo ? `<img src="${esc(I[side].logo)}" alt="" loading="lazy" width="56" height="56">` : '';
-  const body = `<div class="crumbs"><a href="/">Início</a> › <a href="/prognosticos/">Prognósticos</a> › ${esc(L)}</div>
-<section class="hero"><h1>Prognóstico ${esc(g.h)} vs ${esc(g.a)}: odds e apostas (${esc(date)})</h1>
+  const body = `<div class="crumbs"><a href="/">Início</a> › <a href="/prognosticos/">Análises</a> › ${esc(L)}</div>
+<section class="hero"><h1>Análise e prognóstico ${esc(g.h)} vs ${esc(g.a)} (${esc(date)})</h1>
 <div class="meta"><span>🏆 ${esc(L)}${I && I.lg && I.lg.round ? ' · ' + esc(I.lg.round) : ''}</span><span>📅 ${esc(when)}</span>${I && I.venue ? `<span>🏟️ ${esc(I.venue)}</span>` : ''}${I && I.referee ? `<span>🧑‍⚖️ ${esc(I.referee)}</span>` : ''}</div>
 <div class="vs"><a class="team" style="text-decoration:none" href="/equipa/${encodeURIComponent(g.h)}">${logo('home')}<span>${esc(g.h)}</span></a><div class="kick">${done ? esc(I.score[0] + '–' + I.score[1]) : esc(hora(g.utc))}<small>${done ? 'Resultado final' : esc(dataLonga(g.utc))}</small></div><a class="team" style="text-decoration:none" href="/equipa/${encodeURIComponent(g.a)}">${logo('away')}<span>${esc(g.a)}</span></a></div>
 <div style="text-align:center;margin-top:4px"><a href="/jogo/a${g.id}-${esc(slug.replace(/-\d{2}-\d{2}-\d{4}$/, ''))}" style="color:#C6F432;font-size:13px;font-weight:700">Estatísticas e odds ao minuto no comparador →</a></div>
@@ -165,8 +165,8 @@ async function indexPage(context) {
   games.sort((a, b) => (a.utc < b.utc ? -1 : a.utc > b.utc ? 1 : LG_ORDER.indexOf(a.lg) - LG_ORDER.indexOf(b.lg)));
   const byDay = {}; games.forEach((g) => { const k = dataLonga(g.utc); (byDay[k] = byDay[k] || []).push(g); });
   const mw = (g, k) => { const z = ((g.mk && g.mk['Match Winner']) || []).find((x) => x[0] === k); return z ? odd(z[1]) : '—'; };
-  const body = `<div class="crumbs"><a href="/">Início</a> › Prognósticos</div>
-<section class="hero"><h1>Prognósticos de futebol para hoje e próximos dias</h1><div class="meta"><span>${games.length} jogos com antevisão, odds e prognóstico</span><span>Atualizado a cada 15 minutos</span></div></section>
+  const body = `<div class="crumbs"><a href="/">Início</a> › Análises</div>
+<section class="hero"><h1>Análises e prognósticos de futebol para hoje e próximos dias</h1><div class="meta"><span>${games.length} jogos com antevisão, odds e prognóstico</span><span>Atualizado a cada 15 minutos</span></div></section>
 ${Object.keys(byDay).map((k) => `<section class="card list"><h2 style="text-transform:capitalize">${esc(k)}</h2>${byDay[k].map((g) => `<a href="/prognosticos/${esc(slugOf(g))}/"><span class="sg" style="color:#5B6676">${esc(hora(g.utc))}</span><span><span class="t">${esc(g.h)} vs ${esc(g.a)}</span><br><span style="font-size:12px;color:#5B6676">${esc(lgName(g))}</span></span><span class="o">1 ${mw(g, 'Home')} · X ${mw(g, 'Draw')} · 2 ${mw(g, 'Away')}</span></a>`).join('')}</section>`).join('') || '<section class="card"><p>Sem jogos com odds nos próximos dias. Volta mais tarde.</p></section>'}`;
   return html(page({ title: 'Prognósticos de futebol hoje: odds e apostas | apostamelhor.pt', desc: 'Prognósticos para os jogos de hoje e dos próximos dias: Liga Portugal, Liga dos Campeões, Premier League e mais. Odds, probabilidades e onde apostar legalmente.', canon: SITE + '/prognosticos/', body }), 900);
 }
@@ -174,7 +174,7 @@ ${Object.keys(byDay).map((k) => `<section class="card list"><h2 style="text-tran
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const parts = (context.params.path || []).filter(Boolean);
-  const cache = caches.default, key = new Request(url.origin + url.pathname.replace(/\/?$/, '/') + '?v=1');
+  const cache = caches.default, key = new Request(url.origin + url.pathname.replace(/\/?$/, '/') + '?v=2');
   if (parts.length && !url.pathname.endsWith('/')) return Response.redirect(url.origin + url.pathname + '/', 301);
   // /prognosticos/?id=123 (links do comparador): redireciona para o endereço canónico do jogo
   const qid = +url.searchParams.get('id');
@@ -188,10 +188,10 @@ export async function onRequestGet(context) {
   try {
     res = parts.length ? await gamePage(context, parts[0].toLowerCase()) : await indexPage(context);
   } catch (e) {
-    res = html(page({ title: 'Prognóstico indisponível | apostamelhor.pt', desc: '', canon: SITE + '/prognosticos/', body: '<section class="card"><h2>Não foi possível carregar este prognóstico</h2><p>Tenta outra vez dentro de momentos ou vê <a href="/prognosticos/">todos os prognósticos</a>.</p></section>' }), 60, 503);
+    res = html(page({ title: 'Prognóstico indisponível | apostamelhor.pt', desc: '', canon: SITE + '/prognosticos/', body: '<section class="card"><h2>Não foi possível carregar este prognóstico</h2><p>Tenta outra vez dentro de momentos ou vê <a href="/prognosticos/">todas as análises</a>.</p></section>' }), 60, 503);
     return res;
   }
-  if (!res) res = html(page({ title: 'Jogo não encontrado | apostamelhor.pt', desc: '', canon: SITE + '/prognosticos/', body: '<section class="card"><h2>Não encontrámos este jogo</h2><p>Pode já ter passado ou ainda não ter odds. Vê <a href="/prognosticos/">todos os prognósticos</a>.</p></section>' }), 300, 404);
+  if (!res) res = html(page({ title: 'Jogo não encontrado | apostamelhor.pt', desc: '', canon: SITE + '/prognosticos/', body: '<section class="card"><h2>Não encontrámos este jogo</h2><p>Pode já ter passado ou ainda não ter odds. Vê <a href="/prognosticos/">todas as análises</a>.</p></section>' }), 300, 404);
   else context.waitUntil(cache.put(key, res.clone()));
   return res;
 }
