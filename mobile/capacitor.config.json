@@ -7,11 +7,11 @@
     "errorPath": "offline.html",
     "allowNavigation": ["apostamelhor.pt", "*.apostamelhor.pt", "accounts.google.com"]
   },
-  "backgroundColor": "#0E1116",
+  "backgroundColor": "#122B52",
   "android": { "allowMixedContent": false, "backgroundColor": "#F2F4F7" },
-  "ios": { "contentInset": "never", "backgroundColor": "#0E1116", "limitsNavigationsToAppBoundDomains": false, "scheme": "apostamelhor" },
+  "ios": { "contentInset": "never", "backgroundColor": "#122B52", "limitsNavigationsToAppBoundDomains": false, "scheme": "apostamelhor" },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#0E1116", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#122B52", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
     "StatusBar": { "style": "LIGHT", "backgroundColor": "#FFFFFF", "overlaysWebView": false },
     "FirebaseMessaging": { "presentationOptions": ["badge", "sound", "alert"] }
   }
