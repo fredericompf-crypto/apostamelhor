@@ -19,3 +19,10 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Login (Firebase Authentication): só usamos o Google; os outros fornecedores não estão incluídos
+-dontwarn com.facebook.**
+-dontwarn com.google.android.gms.games.**
+-dontwarn com.google.android.play.core.**
+-dontwarn com.google.android.recaptcha.**
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
