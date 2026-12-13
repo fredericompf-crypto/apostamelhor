@@ -2,11 +2,11 @@
   "appId": "app.tipora.tips",
   "appName": "Tipora",
   "webDir": "www",
-  "backgroundColor": "#0E1B2E",
-  "android": { "allowMixedContent": false, "backgroundColor": "#0E1B2E" },
-  "ios": { "contentInset": "never", "backgroundColor": "#0E1B2E" },
+  "backgroundColor": "#13213C",
+  "android": { "allowMixedContent": false, "backgroundColor": "#13213C" },
+  "ios": { "contentInset": "never", "backgroundColor": "#13213C" },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0E1B2E", "showSpinner": false },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#0E1B2E", "overlaysWebView": false }
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#13213C", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#13213C", "overlaysWebView": false }
   }
 }

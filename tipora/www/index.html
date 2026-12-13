@@ -3,114 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1B2E">
+<meta name="theme-color" content="#13213C">
 <title>Tipora</title>
 <link rel="icon" href="icon.png">
 <style>
-:root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#0E1B2E;--sub:#5D6B80;--line:#E2E7EF;--brand:#0E1B2E;--acc:#00C389;--accInk:#00624A;--win:#0E9F6E;--winBg:#DDF7EC;--loss:#D6455D;--lossBg:#FCE4E8;--pend:#8A5A00;--pendBg:#FFF1D1;--live:#E03131}
-html.dark{--bg:#0B111C;--card:#141C2B;--ink:#EEF2F8;--sub:#9AA7BB;--line:#243049;--brand:#060B14;--accInk:#5FF0C2;--winBg:#0F3A2C;--lossBg:#43161F;--pendBg:#3A2C0C;--pend:#F5C35B}
+/* Letra Barlow incluída na app (licença SIL OFL, fonts/OFL.txt): funciona sem rede e sem pedidos a terceiros */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+
+:root{
+  --field:#EEF2F8;--paper:#FFFFFF;--ink:#13213C;--ink2:#56627A;--rule:#DCE3EE;--cobalt:#2D5BFF;--cobaltSoft:#E4EBFF;
+  --grass:#17A05D;--grassSoft:#DFF5E9;--red:#E5484D;--redSoft:#FDE6E7;--amber:#B87600;--amberSoft:#FFF2D6;--live:#E5484D;
+  --num:'Barlow Condensed',Barlow,system-ui,sans-serif;--txt:Barlow,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+html.dark{--field:#0D1424;--paper:#162035;--ink:#E9EEF7;--ink2:#97A3BB;--rule:#26324C;--cobalt:#7B98FF;--cobaltSoft:#1D2B52;--grass:#3DD68C;--grassSoft:#12352A;--red:#FF6B70;--redSoft:#3F1D24;--amber:#F5C14B;--amberSoft:#3A2E12}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
-.top h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.3px;flex:1}
-.logo{width:30px;height:30px;border-radius:9px;display:block}
-.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
-main{max-width:620px;margin:0 auto;padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
-.hero{background:var(--brand);color:#fff;border:0}
-.hero .k{font-size:12px;color:#A9B6CC;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
-.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px}
-.grid3 b{display:block;font-size:20px}
-.grid3 span{font-size:11.5px;color:#A9B6CC}
-.muted{color:var(--sub);font-size:13px}
-.tip .row1{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub)}
-.tip .game{font-weight:800;font-size:16px;margin:4px 0 2px}
-.tip .row2{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.tip .lab{font-size:14.5px}
-.odd{font-weight:800;font-size:22px;letter-spacing:-.3px}
-.chip{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.W{background:var(--winBg);color:var(--win)}.L{background:var(--lossBg);color:var(--loss)}.P{background:var(--pendBg);color:var(--pend)}.V{background:var(--line);color:var(--sub)}.LIVE{background:var(--live);color:#fff}
-.sc{font-weight:800;color:var(--accInk);margin-left:6px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--sub);margin:18px 4px 8px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;background:none;border:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--sub);cursor:pointer}
-nav.tabs button i{font-style:normal;font-size:20px;line-height:1;filter:grayscale(1);opacity:.6}
-nav.tabs button.on{color:var(--ink)}nav.tabs button.on i{filter:none;opacity:1}
-.dots{display:flex;gap:6px;margin:10px 0}
-.dots span{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.18)}
-.dots span.done{background:var(--acc)}.dots span.cur{background:#fff}
-.day{cursor:pointer}
-.day .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pos{color:var(--win);font-weight:800}.neg{color:var(--loss);font-weight:800}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1;min-width:90px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
-.seg button.on{background:var(--acc);border-color:var(--acc);color:#00281E}
-.note{font-size:12px;color:var(--sub);line-height:1.5}
-.empty{text-align:center;padding:28px 16px;color:var(--sub)}
-.dates{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
-.dates button{flex-shrink:0;min-width:58px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;font-weight:700;line-height:1.2}
-.dates button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-a{color:var(--accInk)}
+html,body{margin:0;background:var(--field);color:var(--ink);font:16px/1.45 var(--txt);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+html.dark .top{background:#070C17}
+.brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.brand img{width:30px;height:30px;border-radius:8px}
+.brand b{font:700 23px/1 var(--num);letter-spacing:.3px}
+.brand span{font-size:15px;color:#AFC0E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff}
+.icon-btn svg{width:20px;height:20px}
+.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+main{max-width:560px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+.board{background:var(--ink);color:#fff;border-radius:20px;padding:16px 16px 12px;margin-bottom:16px}
+html.dark .board{background:#1B2744}
+.board .when{font-size:15px;color:#AFC0E0}
+.board .pl{font:800 54px/1 var(--num);letter-spacing:-.5px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.board .pl small{font:600 22px var(--num);color:#AFC0E0;margin-left:6px}
+.board .sub{font-size:14px;color:#C9D4EA}
+.score{display:flex;gap:8px;margin-top:14px}
+.score div{flex:1;border-radius:12px;background:rgba(255,255,255,.08);padding:8px 10px}
+.score b{display:block;font:700 27px/1.05 var(--num)}
+.score span{font-size:13px;color:#C9D4EA}
+.score .w b{color:#5FE3A1}.score .l b{color:#FF8E92}.score .p b{color:#FFD173}
+.spark{display:block;width:100%;height:64px;margin-top:12px}
+.ticket{display:flex;background:var(--paper);border-radius:16px;margin-bottom:12px;position:relative;box-shadow:0 1px 0 var(--rule)}
+.ticket .main{flex:1;min-width:0;padding:13px 14px 12px}
+.ticket .stub{width:92px;flex-shrink:0;border-left:2px dashed var(--rule);padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.ticket .stub::before,.ticket .stub::after{content:'';position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--field)}
+.ticket .stub::before{top:-9px}.ticket .stub::after{bottom:-9px}
+.lg{font-size:14px;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lg .t{font-weight:600;color:var(--ink)}
+.match{font:700 22px/1.12 var(--num);margin:5px 0 7px;letter-spacing:.1px}
+.match .sc{display:inline-block;margin-left:6px;padding:0 7px;border-radius:7px;background:var(--ink);color:var(--paper);white-space:nowrap;font-size:18px;line-height:1.35;vertical-align:2px}
+.pick{font-weight:700;font-size:16.5px;color:var(--cobalt)}
+.edge{margin-top:9px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}
+.edge i{flex:1;height:6px;border-radius:99px;background:var(--rule);position:relative;overflow:hidden;max-width:140px}
+.edge i::after{content:'';position:absolute;inset:0;width:var(--w);background:var(--cobalt);border-radius:99px}
+.odd{font:800 36px/1 var(--num);letter-spacing:-.3px}
+.odd-l{font-size:13px;color:var(--ink2);margin-top:2px}
+.state{margin-top:8px;font:700 13px/1 var(--txt);padding:5px 8px;border-radius:8px;white-space:nowrap}
+.s-P{background:var(--amberSoft);color:var(--amber)}.s-LIVE{background:var(--live);color:#fff}.s-W{background:var(--grassSoft);color:var(--grass)}.s-L{background:var(--redSoft);color:var(--red)}.s-V{background:var(--rule);color:var(--ink2)}
+.s-LIVE::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stamp{position:absolute;right:104px;bottom:12px;transform:rotate(-9deg);font:800 16px/1 var(--num);letter-spacing:1px;padding:4px 8px;border:2.5px solid currentColor;border-radius:8px;opacity:.85;pointer-events:none}
+.stamp.W{color:var(--grass)}.stamp.L{color:var(--red)}
+.ticket.done-L .match,.ticket.done-L .pick{opacity:.55}
+h2{font:700 16px/1.2 var(--txt);color:var(--ink);margin:24px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 button{font-size:15px;font-weight:600;color:var(--cobalt);background:none;border:0;padding:0}
+.note{font-size:14.5px;color:var(--ink2);line-height:1.55;margin:4px 2px 12px}
+.empty{background:var(--paper);border-radius:16px;padding:26px 18px;text-align:center;color:var(--ink2);margin-bottom:12px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.ladder{background:var(--paper);border-radius:20px;padding:16px;margin-bottom:6px}
+.ladder .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ladder .head b{font:700 26px/1 var(--num)}
+.rungs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 6px;align-items:end}
+.rung{border-radius:10px 10px 4px 4px;background:var(--rule);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:700 16px/1 var(--num);color:var(--ink2)}
+.rung.done{background:var(--grass);color:#fff}.rung.cur{background:var(--cobalt);color:#fff;box-shadow:0 0 0 3px var(--cobaltSoft)}
+.rung.goal{background:var(--amberSoft);color:var(--amber);border:2px dashed var(--amber)}
+.rlab{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:12.5px;color:var(--ink2);text-align:center;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.trio div{background:var(--field);border-radius:12px;padding:9px 10px}
+.trio b{display:block;font:700 25px/1.05 var(--num)}
+.trio span{font-size:13px;color:var(--ink2)}
+.day{background:var(--paper);border-radius:14px;margin-bottom:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left}
+.day .d{min-width:76px}
+.day .d b{display:block;font:700 19px/1.1 var(--num)}
+.day .d span{font-size:13px;color:var(--ink2)}
+.pips{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.pips i{width:12px;height:12px;border-radius:4px;background:var(--rule)}
+.pips i.W{background:var(--grass)}.pips i.L{background:var(--red)}.pips i.P{background:var(--amber);opacity:.6}
+.day .r{font:700 20px/1 var(--num);white-space:nowrap}
+.pos{color:var(--grass)}.neg{color:var(--red)}
+.chev{width:18px;height:18px;color:var(--ink2);transition:transform .2s;flex-shrink:0}.open .chev{transform:rotate(90deg)}
+.group{background:var(--paper);border-radius:16px;padding:4px 6px;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 10px;text-align:left;font-size:16.5px}
+.opt+.opt{border-top:1px solid var(--rule)}
+.opt .tick{margin-left:auto;color:var(--cobalt);font-weight:800;opacity:0}.opt.on .tick{opacity:1}.opt.on{font-weight:700}
+.prose{background:var(--paper);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.prose a{color:var(--cobalt);font-weight:600}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--rule);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs div{display:flex;width:100%;max-width:560px}
+nav.tabs button{flex:1;background:none;border:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;color:var(--ink2);border-radius:12px}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--cobalt)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));overflow:auto}
+html.dark .gate{background:#070C17}
+.gate h1{font:800 44px/1.02 var(--num);margin:0 0 12px;letter-spacing:-.3px;max-width:12em}
+.gate p{color:#C9D4EA;font-size:17px;line-height:1.55;margin:0 0 22px;max-width:28em}
+.gate .langs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.gate .langs button{border:1.5px solid #3A4A6B;background:none;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600}
+.gate .langs button.on{background:#fff;color:#13213C;border-color:#fff}
+.gate .go{border:0;border-radius:16px;min-height:56px;background:#2D5BFF;color:#fff;font-weight:700;font-size:17.5px}
+.gate small{display:block;margin-top:12px;color:#8FA0C2;font-size:14px;text-align:center}
+.gate .logo{width:64px;height:64px;border-radius:16px;margin-bottom:auto}
+.sk{background:linear-gradient(90deg,var(--paper),var(--rule),var(--paper));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:16px;height:122px;margin-bottom:12px}
+@keyframes sh{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
-<div class="top"><img class="logo" src="icon.png" alt=""><h1 id="title">Tipora</h1><span class="pill" id="pill">18+</span></div>
-<main id="view"><div class="empty">…</div></main>
-<nav class="tabs" id="tabs"></nav>
+<div class="top"><div class="brand"><img src="icon.png" alt=""><b>Tipora</b><span id="sub"></span></div><button class="icon-btn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+<main id="view"></main>
+<nav class="tabs"><div id="tabs"></div></nav>
+<div id="gate"></div>
 <script>
 (function(){
 var API='https://apostamelhor.pt';
 var T={
-en:{today:'Today',snow:'Snowball',record:'Record',settings:'Settings',tipsToday:'Tips of the day',none:'Today\'s tips are being picked. Check back in a moment.',won:'Won',lost:'Lost',pending:'Pending',live:'Live',void:'Void',profit:'Profit',units:'u',stake10:'10 units staked on every tip',winRate:'Win rate',tips:'Tips',roi:'ROI',since:'Every tip since',published:'Published',kick:'Kick-off',home:'{h} to win',away:'{a} to win',draw:'Draw',hx:'{h} or draw',xa:'{a} or draw',hna:'{h} or {a} (no draw)',o15:'Over 1.5 goals',u15:'Under 1.5 goals',o25:'Over 2.5 goals',u25:'Under 2.5 goals',o35:'Over 3.5 goals',u35:'Under 3.5 goals',btts:'Both teams to score',nobtts:'Not both teams to score',snowTitle:'Snowball',snowHow:'One bet a day at odds of 2.00 or more. Start with 10 units; every win rolls everything into the next bet. 4 wins in a row closes the snowball and it starts again at 10.',step:'Bet {n} of 4',atStake:'at stake',ifWin:'returns {r} if it wins',snowNone:'Picking today\'s snowball bet…',snowWait:'Waiting for the previous bet to finish.',total:'total profit',complete:'completed',burst:'burst',recordTitle:'Full track record',recordNote:'Every tip is published before kick-off and settled automatically. Losses included, nothing deleted.',lang:'Language',theme:'Appearance',light:'Light',dark:'Dark',auto:'Automatic',about:'About',disc:'Tipora gives football betting tips for information and entertainment. It does not take bets. Odds shown are from the moment of publication at licensed bookmakers and may differ where you are. 18+ only. Bet responsibly and only what you can afford to lose.',help:'Need help with gambling? Visit begambleaware.org',privacy:'Privacy policy',contact:'Contact',days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],error:'No connection. Pull to retry.',retry:'Try again',today2:'Today',yesterday:'Yesterday'},
-es:{today:'Hoy',snow:'Bola de nieve',record:'Historial',settings:'Ajustes',tipsToday:'Pronósticos del día',none:'Estamos eligiendo los pronósticos de hoy. Vuelve en un momento.',won:'Ganada',lost:'Perdida',pending:'Pendiente',live:'En juego',void:'Nula',profit:'Beneficio',units:'u',stake10:'10 unidades en cada pronóstico',winRate:'Acierto',tips:'Pronósticos',roi:'ROI',since:'Todos los pronósticos desde',published:'Publicado',kick:'Inicio',home:'Gana {h}',away:'Gana {a}',draw:'Empate',hx:'{h} o empate',xa:'{a} o empate',hna:'{h} o {a} (sin empate)',o15:'Más de 1,5 goles',u15:'Menos de 1,5 goles',o25:'Más de 2,5 goles',u25:'Menos de 2,5 goles',o35:'Más de 3,5 goles',u35:'Menos de 3,5 goles',btts:'Ambos marcan',nobtts:'No marcan ambos',snowTitle:'Bola de nieve',snowHow:'Una apuesta al día con cuota de 2,00 o más. Empieza con 10 unidades; cada acierto pasa todo a la siguiente. 4 aciertos seguidos cierran la bola y se vuelve a 10.',step:'Apuesta {n} de 4',atStake:'en juego',ifWin:'devuelve {r} si gana',snowNone:'Eligiendo la apuesta de hoy…',snowWait:'Esperando a que termine la apuesta anterior.',total:'beneficio total',complete:'completadas',burst:'rotas',recordTitle:'Historial completo',recordNote:'Cada pronóstico se publica antes del partido y se resuelve automáticamente. Con las perdidas incluidas, sin borrar nada.',lang:'Idioma',theme:'Apariencia',light:'Claro',dark:'Oscuro',auto:'Automático',about:'Acerca de',disc:'Tipora ofrece pronósticos de fútbol con fines informativos y de entretenimiento. No acepta apuestas. Las cuotas son las del momento de publicación en casas con licencia y pueden variar en tu país. Solo +18. Juega con responsabilidad.',help:'¿Necesitas ayuda? Visita jugarbien.es',privacy:'Política de privacidad',contact:'Contacto',days:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],error:'Sin conexión.',retry:'Reintentar',today2:'Hoy',yesterday:'Ayer'},
-it:{today:'Oggi',snow:'Palla di neve',record:'Storico',settings:'Impostazioni',tipsToday:'Pronostici del giorno',none:'Stiamo scegliendo i pronostici di oggi. Torna tra poco.',won:'Vinta',lost:'Persa',pending:'In attesa',live:'In corso',void:'Annullata',profit:'Profitto',units:'u',stake10:'10 unità su ogni pronostico',winRate:'Vincenti',tips:'Pronostici',roi:'ROI',since:'Tutti i pronostici dal',published:'Pubblicato',kick:'Inizio',home:'Vince {h}',away:'Vince {a}',draw:'Pareggio',hx:'{h} o pareggio',xa:'{a} o pareggio',hna:'{h} o {a} (no pareggio)',o15:'Over 1,5 gol',u15:'Under 1,5 gol',o25:'Over 2,5 gol',u25:'Under 2,5 gol',o35:'Over 3,5 gol',u35:'Under 3,5 gol',btts:'Goal (segnano entrambe)',nobtts:'No goal',snowTitle:'Palla di neve',snowHow:'Una scommessa al giorno con quota 2,00 o più. Si parte con 10 unità; ogni vincita passa tutto alla successiva. 4 vincite di fila chiudono la palla e si riparte da 10.',step:'Scommessa {n} di 4',atStake:'in gioco',ifWin:'restituisce {r} se vince',snowNone:'Stiamo scegliendo la scommessa di oggi…',snowWait:'In attesa della scommessa precedente.',total:'profitto totale',complete:'completate',burst:'perse',recordTitle:'Storico completo',recordNote:'Ogni pronostico è pubblicato prima della partita e chiuso automaticamente. Perse incluse, niente cancellato.',lang:'Lingua',theme:'Aspetto',light:'Chiaro',dark:'Scuro',auto:'Automatico',about:'Info',disc:'Tipora offre pronostici sul calcio a scopo informativo e di intrattenimento. Non accetta scommesse. Le quote sono quelle al momento della pubblicazione presso operatori autorizzati e possono variare nel tuo paese. Solo 18+. Gioca responsabilmente.',help:'Hai bisogno di aiuto? Chiama il Telefono Verde 800 558822',privacy:'Informativa privacy',contact:'Contatti',days:['Dom','Lun','Mar','Mer','Gio','Ven','Sab'],error:'Nessuna connessione.',retry:'Riprova',today2:'Oggi',yesterday:'Ieri'},
-de:{today:'Heute',snow:'Schneeball',record:'Bilanz',settings:'Einstellungen',tipsToday:'Tipps des Tages',none:'Die heutigen Tipps werden gerade ausgewählt. Schau gleich wieder vorbei.',won:'Gewonnen',lost:'Verloren',pending:'Offen',live:'Live',void:'Ungültig',profit:'Gewinn',units:'E',stake10:'10 Einheiten pro Tipp',winRate:'Trefferquote',tips:'Tipps',roi:'ROI',since:'Alle Tipps seit',published:'Veröffentlicht',kick:'Anstoß',home:'Sieg {h}',away:'Sieg {a}',draw:'Unentschieden',hx:'{h} oder Remis',xa:'{a} oder Remis',hna:'{h} oder {a} (kein Remis)',o15:'Über 1,5 Tore',u15:'Unter 1,5 Tore',o25:'Über 2,5 Tore',u25:'Unter 2,5 Tore',o35:'Über 3,5 Tore',u35:'Unter 3,5 Tore',btts:'Beide Teams treffen',nobtts:'Nicht beide treffen',snowTitle:'Schneeball',snowHow:'Eine Wette pro Tag mit Quote ab 2,00. Start mit 10 Einheiten; jeder Gewinn geht komplett in die nächste Wette. 4 Treffer in Folge schließen den Schneeball, dann geht es wieder bei 10 los.',step:'Wette {n} von 4',atStake:'im Einsatz',ifWin:'bringt {r} bei Gewinn',snowNone:'Die heutige Wette wird gewählt…',snowWait:'Warte auf das Ende der vorigen Wette.',total:'Gesamtgewinn',complete:'geschafft',burst:'geplatzt',recordTitle:'Komplette Bilanz',recordNote:'Jeder Tipp wird vor dem Anstoß veröffentlicht und automatisch abgerechnet. Mit allen Verlusten, nichts gelöscht.',lang:'Sprache',theme:'Darstellung',light:'Hell',dark:'Dunkel',auto:'Automatisch',about:'Info',disc:'Tipora bietet Fußball-Wetttipps zur Information und Unterhaltung. Es werden keine Wetten angenommen. Die Quoten stammen vom Zeitpunkt der Veröffentlichung bei lizenzierten Anbietern und können in deinem Land abweichen. Nur ab 18. Spiel verantwortungsvoll.',help:'Hilfe bei Spielsucht: check-dein-spiel.de',privacy:'Datenschutz',contact:'Kontakt',days:['So','Mo','Di','Mi','Do','Fr','Sa'],error:'Keine Verbindung.',retry:'Erneut versuchen',today2:'Heute',yesterday:'Gestern'},
-pt:{today:'Hoje',snow:'Bola de neve',record:'Histórico',settings:'Definições',tipsToday:'Apostas do dia',none:'Estamos a escolher as apostas de hoje. Volta daqui a pouco.',won:'Ganha',lost:'Perdida',pending:'Por jogar',live:'Ao vivo',void:'Anulada',profit:'Lucro',units:'u',stake10:'10 unidades em cada aposta',winRate:'Acerto',tips:'Apostas',roi:'ROI',since:'Todas as apostas desde',published:'Publicada',kick:'Início',home:'Vitória {h}',away:'Vitória {a}',draw:'Empate',hx:'{h} ou empate',xa:'{a} ou empate',hna:'{h} ou {a} (sem empate)',o15:'Mais de 1,5 golos',u15:'Menos de 1,5 golos',o25:'Mais de 2,5 golos',u25:'Menos de 2,5 golos',o35:'Mais de 3,5 golos',u35:'Menos de 3,5 golos',btts:'Ambas marcam',nobtts:'Não marcam ambas',snowTitle:'Bola de neve',snowHow:'Uma aposta por dia com odd de 2,00 ou mais. Começa com 10 unidades; cada vitória passa tudo para a seguinte. 4 vitórias seguidas fecham a bola e volta-se a 10.',step:'Aposta {n} de 4',atStake:'em jogo',ifWin:'recebe {r} se ganhar',snowNone:'A escolher a aposta de hoje…',snowWait:'À espera do resultado da aposta anterior.',total:'lucro total',complete:'completas',burst:'rebentadas',recordTitle:'Histórico completo',recordNote:'Cada aposta é publicada antes do jogo e acertada automaticamente. Com as perdidas incluídas, nada apagado.',lang:'Língua',theme:'Aparência',light:'Claro',dark:'Escuro',auto:'Automático',about:'Sobre',disc:'A Tipora dá dicas de apostas de futebol para informação e entretenimento. Não aceita apostas. As odds são as do momento da publicação em casas licenciadas e podem variar no teu país. Só para maiores de 18. Joga com responsabilidade.',help:'Precisas de ajuda? jogoresponsavel.pt',privacy:'Política de privacidade',contact:'Contacto',days:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],error:'Sem ligação.',retry:'Tentar outra vez',today2:'Hoje',yesterday:'Ontem'}
+en:{today:'Today',snow:'Snowball',record:'Record',settings:'Settings',tagToday:'Today\'s tips',none:'Today\'s tips are being picked',noneSub:'They appear here before the first kick-off. Tap refresh in a moment.',won:'Won',lost:'Lost',pending:'To play',live:'Live',void:'Void',u:'units',stake:'10 units on every tip',odds:'odds',chance:'Our chance',kickIn:'Kick-off in {t}',kickAt:'Kick-off {t}',stWon:'WON',stLost:'LOST',home:'{h} to win',away:'{a} to win',draw:'Draw',hx:'{h} or draw',xa:'{a} or draw',hna:'{h} or {a}',o15:'Over 1.5 goals',u15:'Under 1.5 goals',o25:'Over 2.5 goals',u25:'Under 2.5 goals',o35:'Over 3.5 goals',u35:'Under 3.5 goals',btts:'Both teams to score',nobtts:'Not both to score',sinceStart:'Since {d}, every tip counted',fullRec:'Full record',winRate:'Hit rate',tips:'Tips',roi:'Return',recNote:'Every tip is published before kick-off and settled automatically. Losses stay in. Nothing is deleted.',snowHead:'Bet {n} of 4',snowStake:'{s} units riding',snowHow:'One bet a day at odds of 2.00 or more. It starts with 10 units and every win rolls the whole return into the next bet. Four wins in a row bank the snowball; a loss resets it to 10.',snowNow:'Today\'s snowball bet',snowNone:'Today\'s snowball bet is being picked.',snowWait:'Waiting for the last bet to finish.',ifWin:'Wins {r} units',total:'Profit',complete:'Banked',burst:'Burst',past:'Past snowball bets',lang:'Language',theme:'Appearance',light:'Light',dark:'Dark',auto:'Same as phone',about:'About Tipora',disc:'Tipora publishes football tips for information and entertainment. It does not take bets. Odds are the best price at licensed bookmakers when the tip was published and may be different where you are.',help:'18+ only. Bet only what you can afford to lose. If gambling stops being fun, get help: begambleaware.org',privacy:'Privacy policy',contact:'Contact us',gateTitle:'Daily football tips, every result on the record.',gateText:'Each tip is posted before kick-off and settled automatically, wins and losses alike.',gateGo:'I\'m 18 or over',gateNote:'Tipora is for adults only. It doesn\'t take bets.',err:'Can\'t reach Tipora',errSub:'Check your connection and tap refresh.',days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],today2:'Today',yesterday:'Yesterday'},
+es:{today:'Hoy',snow:'Bola de nieve',record:'Historial',settings:'Ajustes',tagToday:'Pronósticos de hoy',none:'Estamos eligiendo los pronósticos de hoy',noneSub:'Aparecen aquí antes del primer partido. Actualiza dentro de un momento.',won:'Ganadas',lost:'Perdidas',pending:'Por jugar',live:'En juego',void:'Nula',u:'unidades',stake:'10 unidades en cada pronóstico',odds:'cuota',chance:'Nuestra probabilidad',kickIn:'Empieza en {t}',kickAt:'Empieza a las {t}',stWon:'GANADA',stLost:'PERDIDA',home:'Gana {h}',away:'Gana {a}',draw:'Empate',hx:'{h} o empate',xa:'{a} o empate',hna:'{h} o {a}',o15:'Más de 1,5 goles',u15:'Menos de 1,5 goles',o25:'Más de 2,5 goles',u25:'Menos de 2,5 goles',o35:'Más de 3,5 goles',u35:'Menos de 3,5 goles',btts:'Ambos marcan',nobtts:'No marcan ambos',sinceStart:'Desde el {d}, contando todos los pronósticos',fullRec:'Historial completo',winRate:'Acierto',tips:'Pronósticos',roi:'Rentabilidad',recNote:'Cada pronóstico se publica antes del partido y se resuelve automáticamente. Las perdidas se quedan. No se borra nada.',snowHead:'Apuesta {n} de 4',snowStake:'{s} unidades en juego',snowHow:'Una apuesta al día con cuota de 2,00 o más. Empieza con 10 unidades y cada acierto pasa todo lo ganado a la siguiente. Cuatro aciertos seguidos cierran la bola; un fallo la devuelve a 10.',snowNow:'Apuesta de hoy',snowNone:'Estamos eligiendo la apuesta de hoy.',snowWait:'Esperando a que termine la apuesta anterior.',ifWin:'Si gana: {r} unidades',total:'Beneficio',complete:'Cerradas',burst:'Rotas',past:'Apuestas anteriores',lang:'Idioma',theme:'Apariencia',light:'Claro',dark:'Oscuro',auto:'Como el teléfono',about:'Sobre Tipora',disc:'Tipora publica pronósticos de fútbol con fines informativos y de entretenimiento. No acepta apuestas. Las cuotas son la mejor en casas con licencia al publicar y pueden ser distintas en tu país.',help:'Solo +18. Juega solo lo que puedas permitirte perder. Si deja de ser un juego, pide ayuda: jugarbien.es',privacy:'Política de privacidad',contact:'Contacto',gateTitle:'Pronósticos de fútbol cada día, con todos los resultados a la vista.',gateText:'Cada pronóstico se publica antes del partido y se resuelve solo, gane o pierda.',gateGo:'Tengo 18 años o más',gateNote:'Tipora es solo para adultos. No acepta apuestas.',err:'No se puede conectar',errSub:'Revisa la conexión y actualiza.',days:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],today2:'Hoy',yesterday:'Ayer'},
+it:{today:'Oggi',snow:'Palla di neve',record:'Storico',settings:'Impostazioni',tagToday:'Pronostici di oggi',none:'Stiamo scegliendo i pronostici di oggi',noneSub:'Compaiono qui prima della prima partita. Aggiorna tra poco.',won:'Vinte',lost:'Perse',pending:'Da giocare',live:'In corso',void:'Annullata',u:'unità',stake:'10 unità su ogni pronostico',odds:'quota',chance:'Nostra probabilità',kickIn:'Inizia tra {t}',kickAt:'Inizio {t}',stWon:'VINTA',stLost:'PERSA',home:'Vince {h}',away:'Vince {a}',draw:'Pareggio',hx:'{h} o pareggio',xa:'{a} o pareggio',hna:'{h} o {a}',o15:'Over 1,5',u15:'Under 1,5',o25:'Over 2,5',u25:'Under 2,5',o35:'Over 3,5',u35:'Under 3,5',btts:'Goal',nobtts:'No goal',sinceStart:'Dal {d}, contando ogni pronostico',fullRec:'Storico completo',winRate:'Vincenti',tips:'Pronostici',roi:'Rendimento',recNote:'Ogni pronostico è pubblicato prima della partita e chiuso automaticamente. Le perse restano. Non si cancella niente.',snowHead:'Scommessa {n} di 4',snowStake:'{s} unità in gioco',snowHow:'Una scommessa al giorno con quota 2,00 o più. Si parte da 10 unità e ogni vincita passa tutto alla successiva. Quattro vincite di fila chiudono la palla; una sconfitta la riporta a 10.',snowNow:'Scommessa di oggi',snowNone:'Stiamo scegliendo la scommessa di oggi.',snowWait:'In attesa che finisca la scommessa precedente.',ifWin:'Se vince: {r} unità',total:'Profitto',complete:'Chiuse',burst:'Saltate',past:'Scommesse precedenti',lang:'Lingua',theme:'Aspetto',light:'Chiaro',dark:'Scuro',auto:'Come il telefono',about:'Su Tipora',disc:'Tipora pubblica pronostici sul calcio a scopo informativo e di intrattenimento. Non accetta scommesse. Le quote sono le migliori presso operatori autorizzati al momento della pubblicazione e possono variare nel tuo paese.',help:'Solo 18+. Gioca solo quello che puoi permetterti di perdere. Se non è più un gioco, chiedi aiuto: Telefono Verde 800 558822',privacy:'Informativa privacy',contact:'Contattaci',gateTitle:'Pronostici sul calcio ogni giorno, con ogni risultato registrato.',gateText:'Ogni pronostico è pubblicato prima della partita e chiuso da solo, vinto o perso.',gateGo:'Ho 18 anni o più',gateNote:'Tipora è solo per adulti. Non accetta scommesse.',err:'Impossibile collegarsi',errSub:'Controlla la connessione e aggiorna.',days:['Dom','Lun','Mar','Mer','Gio','Ven','Sab'],today2:'Oggi',yesterday:'Ieri'},
+de:{today:'Heute',snow:'Schneeball',record:'Bilanz',settings:'Einstellungen',tagToday:'Tipps von heute',none:'Die Tipps von heute werden ausgewählt',noneSub:'Sie erscheinen hier vor dem ersten Anstoß. Gleich noch einmal aktualisieren.',won:'Gewonnen',lost:'Verloren',pending:'Offen',live:'Live',void:'Ungültig',u:'Einheiten',stake:'10 Einheiten pro Tipp',odds:'Quote',chance:'Unsere Chance',kickIn:'Anstoß in {t}',kickAt:'Anstoß {t}',stWon:'GEWONNEN',stLost:'VERLOREN',home:'Sieg {h}',away:'Sieg {a}',draw:'Unentschieden',hx:'{h} oder Remis',xa:'{a} oder Remis',hna:'{h} oder {a}',o15:'Über 1,5 Tore',u15:'Unter 1,5 Tore',o25:'Über 2,5 Tore',u25:'Unter 2,5 Tore',o35:'Über 3,5 Tore',u35:'Unter 3,5 Tore',btts:'Beide treffen',nobtts:'Nicht beide treffen',sinceStart:'Seit {d}, jeder Tipp gezählt',fullRec:'Komplette Bilanz',winRate:'Trefferquote',tips:'Tipps',roi:'Rendite',recNote:'Jeder Tipp wird vor dem Anstoß veröffentlicht und automatisch abgerechnet. Verluste bleiben stehen. Nichts wird gelöscht.',snowHead:'Wette {n} von 4',snowStake:'{s} Einheiten im Spiel',snowHow:'Eine Wette pro Tag mit Quote ab 2,00. Start mit 10 Einheiten, jeder Gewinn geht komplett in die nächste Wette. Vier Treffer in Folge sichern den Schneeball; eine Niederlage setzt ihn auf 10 zurück.',snowNow:'Heutige Schneeball-Wette',snowNone:'Die heutige Wette wird ausgewählt.',snowWait:'Warte auf das Ende der letzten Wette.',ifWin:'Bei Gewinn: {r} Einheiten',total:'Gewinn',complete:'Gesichert',burst:'Geplatzt',past:'Frühere Wetten',lang:'Sprache',theme:'Darstellung',light:'Hell',dark:'Dunkel',auto:'Wie das Handy',about:'Über Tipora',disc:'Tipora veröffentlicht Fußballtipps zur Information und Unterhaltung. Es werden keine Wetten angenommen. Die Quoten sind die besten bei lizenzierten Anbietern zum Zeitpunkt der Veröffentlichung und können in deinem Land abweichen.',help:'Nur ab 18. Setze nur, was du verlieren kannst. Hilfe: check-dein-spiel.de',privacy:'Datenschutz',contact:'Kontakt',gateTitle:'Tägliche Fußballtipps, jedes Ergebnis dokumentiert.',gateText:'Jeder Tipp steht vor dem Anstoß fest und wird automatisch abgerechnet, Gewinne wie Verluste.',gateGo:'Ich bin 18 oder älter',gateNote:'Tipora ist nur für Erwachsene. Es werden keine Wetten angenommen.',err:'Keine Verbindung zu Tipora',errSub:'Verbindung prüfen und aktualisieren.',days:['So','Mo','Di','Mi','Do','Fr','Sa'],today2:'Heute',yesterday:'Gestern'},
+pt:{today:'Hoje',snow:'Bola de neve',record:'Histórico',settings:'Definições',tagToday:'Apostas de hoje',none:'Estamos a escolher as apostas de hoje',noneSub:'Aparecem aqui antes do primeiro jogo. Atualiza daqui a pouco.',won:'Ganhas',lost:'Perdidas',pending:'Por jogar',live:'Ao vivo',void:'Anulada',u:'unidades',stake:'10 unidades em cada aposta',odds:'odd',chance:'A nossa probabilidade',kickIn:'Começa daqui a {t}',kickAt:'Começa às {t}',stWon:'GANHA',stLost:'PERDIDA',home:'Vitória {h}',away:'Vitória {a}',draw:'Empate',hx:'{h} ou empate',xa:'{a} ou empate',hna:'{h} ou {a}',o15:'Mais de 1,5 golos',u15:'Menos de 1,5 golos',o25:'Mais de 2,5 golos',u25:'Menos de 2,5 golos',o35:'Mais de 3,5 golos',u35:'Menos de 3,5 golos',btts:'Ambas marcam',nobtts:'Não marcam ambas',sinceStart:'Desde {d}, todas as apostas contadas',fullRec:'Histórico completo',winRate:'Acerto',tips:'Apostas',roi:'Retorno',recNote:'Cada aposta é publicada antes do jogo e acertada automaticamente. As perdidas ficam. Nada é apagado.',snowHead:'Aposta {n} de 4',snowStake:'{s} unidades em jogo',snowHow:'Uma aposta por dia com odd de 2,00 ou mais. Começa com 10 unidades e cada vitória passa tudo para a seguinte. Quatro vitórias seguidas fecham a bola; uma derrota volta a pô-la em 10.',snowNow:'Aposta de hoje',snowNone:'Estamos a escolher a aposta de hoje.',snowWait:'À espera do fim da aposta anterior.',ifWin:'Se ganhar: {r} unidades',total:'Lucro',complete:'Fechadas',burst:'Rebentadas',past:'Apostas anteriores',lang:'Língua',theme:'Aparência',light:'Claro',dark:'Escuro',auto:'Igual ao telemóvel',about:'Sobre a Tipora',disc:'A Tipora publica dicas de futebol para informação e entretenimento. Não aceita apostas. As odds são as melhores em casas licenciadas no momento da publicação e podem ser diferentes no teu país.',help:'Só para maiores de 18. Aposta apenas o que podes perder. Se deixar de ser um jogo, pede ajuda: jogoresponsavel.pt',privacy:'Política de privacidade',contact:'Contacto',gateTitle:'Dicas de futebol todos os dias, com todos os resultados à vista.',gateText:'Cada aposta é publicada antes do jogo e acertada sozinha, ganhe ou perca.',gateGo:'Tenho 18 anos ou mais',gateNote:'A Tipora é só para adultos. Não aceita apostas.',err:'Sem ligação à Tipora',errSub:'Verifica a ligação e atualiza.',days:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],today2:'Hoje',yesterday:'Ontem'}
 };
 var LANGS=[['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['pt','Português']];
+var LOC={en:'en-GB',es:'es-ES',it:'it-IT',de:'de-DE',pt:'pt-PT'};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store('tp_lang')||((navigator.language||'en').slice(0,2).toLowerCase());if(!T[lang])lang='en';
-function t(k,o){var s=(T[lang][k]!=null?T[lang][k]:T.en[k])||k;if(o)for(var x in o)s=s.split('{'+x+'}').join(o[x]);return s}
+function t(k,o){var s=T[lang][k]!=null?T[lang][k]:T.en[k];if(s==null)s=k;if(o)for(var x in o)s=String(s).split('{'+x+'}').join(o[x]);return s}
 var theme=store('tp_theme')||'auto';
-function applyTheme(){var d=theme==='dark'||(theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);try{var C=window.Capacitor,SB=C&&C.Plugins&&C.Plugins.StatusBar;if(SB){SB.setStyle({style:'DARK'}).catch(function(){});SB.setBackgroundColor&&SB.setBackgroundColor({color:'#0E1B2E'}).catch(function(){})}}catch(e){}}
-applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-var tab='today',S={day:null,hist:null,snow:null,err:false,sel:null,open:{}};
+function isDark(){return theme==='dark'||(theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function applyTheme(){document.documentElement.classList.toggle('dark',isDark())}
+applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){applyTheme();render()})}catch(e){}
+try{var SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;if(SB){SB.setStyle({style:'DARK'}).catch(function(){});if(SB.setBackgroundColor)SB.setBackgroundColor({color:'#13213C'}).catch(function(){})}}catch(e){}
+var ICON={today:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="m9 15.5 2 2 4-4"/>',snow:'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="m9 3.8 3 2.2 3-2.2M9 20.2l3-2.2 3 2.2"/>',record:'<path d="M4 20h16"/><path d="m5 15 4-5 4 3 6-7"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
+function svg(n,cls){return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>'}
+var tab='today',S={day:null,hist:null,snow:null,err:false,loading:true,open:{}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function num(n,d){return Number(n).toLocaleString(lang==='en'?'en-GB':lang,{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
-function signed(n){return (n>0?'+':n<0?'−':'')+num(Math.abs(n))+' '+t('units')}
+function num(n,d){d=d==null?2:d;return Number(n).toLocaleString(LOC[lang],{minimumFractionDigits:d,maximumFractionDigits:d})}
+function signed(n){return (n>0.004?'+':n<-0.004?'−':'')+num(Math.abs(n))}
 function teams(g){var p=String(g||'').split(/\s+[–-]\s+/);return{h:p[0]||'',a:p[1]||''}}
-function selLabel(p){var m=teams(p.game);var k={'1':'home','2':'away','X':'draw','1X':'hx','X2':'xa','12':'hna','O15':'o15','U15':'u15','O25':'o25','U25':'u25','O35':'o35','U35':'u35','BTTSY':'btts','BTTSN':'nobtts'}[p.sel];return k?t(k,m):esc(p.label)}
+function selLabel(p){var m=teams(p.game),k={'1':'home','2':'away','X':'draw','1X':'hx','X2':'xa','12':'hna','O15':'o15','U15':'u15','O25':'o25','U25':'u25','O35':'o35','U35':'u35','BTTSY':'btts','BTTSN':'nobtts'}[p.sel];return k?esc(t(k,m)):esc(p.label)}
 function lisbon(d){return new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'})}
-function hm(u){return new Date(u).toLocaleTimeString(lang==='en'?'en-GB':lang,{hour:'2-digit',minute:'2-digit'})}
-function dayName(d){var today=lisbon(Date.now()),y=lisbon(Date.now()-864e5);if(d===today)return t('today2');if(d===y)return t('yesterday');var x=new Date(d+'T12:00:00Z');return t('days')[x.getUTCDay()]+' '+x.getUTCDate()+'/'+(x.getUTCMonth()+1)}
-function status(p){if(p.res==='W')return['W',t('won')];if(p.res==='L')return['L',t('lost')];if(p.res==='V')return['V',t('void')];var k=Date.parse(p.utc);if(k<Date.now()&&Date.now()-k<2.5*3600e3)return['LIVE',t('live')];return['P',t('pending')]}
-function tipCard(p,extra){var st=status(p);return '<div class="card tip"><div class="row1"><span>'+esc(p.lg)+' · '+hm(p.utc)+'</span><span class="chip '+st[0]+'">'+st[1]+'</span></div><div class="game">'+esc(p.game)+(p.score?'<span class="sc">'+esc(p.score)+'</span>':'')+'</div><div class="row2"><span class="lab">'+selLabel(p)+'</span><span class="odd">'+num(p.odd)+'</span></div>'+(extra||'')+'</div>'}
+function hm(u){return new Date(u).toLocaleTimeString(LOC[lang],{hour:'2-digit',minute:'2-digit'})}
+function dayName(d,long){var today=lisbon(Date.now()),y=lisbon(Date.now()-864e5);if(d===today)return t('today2');if(d===y)return t('yesterday');var x=new Date(d+'T12:00:00Z');return long?x.toLocaleDateString(LOC[lang],{day:'numeric',month:'long'}):t('days')[x.getUTCDay()]+' '+x.getUTCDate()}
+function status(p){if(p.res==='W')return'W';if(p.res==='L')return'L';if(p.res==='V')return'V';var k=Date.parse(p.utc);if(k<Date.now()&&Date.now()-k<2.5*3600e3)return'LIVE';return'P'}
+function until(u){var m=Math.round((Date.parse(u)-Date.now())/6e4);if(m<=0||m>720)return t('kickAt',{t:hm(u)});var h=Math.floor(m/60),mm=m%60;return t('kickIn',{t:(h?h+'h ':'')+mm+'m'})}
+function ticket(p,extra){
+  var st=status(p),lab={W:t('won'),L:t('lost'),V:t('void'),LIVE:t('live'),P:t('pending')}[st],chance=p.p?Math.round(p.p*100):null;
+  var stamp=st==='W'?'<span class="stamp W">'+t('stWon')+'</span>':st==='L'?'<span class="stamp L">'+t('stLost')+'</span>':'';
+  return '<article class="ticket done-'+st+'">'+stamp+'<div class="main"><div class="lg"><span class="t">'+esc(p.lg)+'</span><span>'+(st==='P'?until(p.utc):hm(p.utc))+'</span></div>'+
+    '<div class="match">'+esc(p.game)+(p.score?'<span class="sc">'+esc(p.score)+'</span>':'')+'</div><div class="pick">'+selLabel(p)+'</div>'+
+    (chance&&st!=='W'&&st!=='L'?'<div class="edge">'+t('chance')+' '+chance+'%<i style="--w:'+chance+'%"></i></div>':'')+(extra||'')+'</div>'+
+    '<div class="stub"><div class="odd">'+num(p.odd)+'</div><div class="odd-l">'+t('odds')+'</div><span class="state s-'+st+'">'+lab+'</span></div></article>';
+}
 function sum(picks){var w=0,l=0,pd=0,st=0,ret=0;(picks||[]).forEach(function(p){if(p.res==='W'){w++;st+=10;ret+=10*p.odd}else if(p.res==='L'){l++;st+=10}else if(p.res!=='V')pd++});return{w:w,l:l,pd:pd,st:st,profit:ret-st}}
-function get(u){return fetch(API+u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(r){return r.json()})}
-function load(){S.err=false;var d=lisbon(Date.now());return Promise.all([get('/api/tips/day?d='+d).then(function(x){S.day=x}),get('/api/tips/history').then(function(x){S.hist=x}),get('/api/snow').then(function(x){S.snow=x})]).catch(function(){S.err=true}).then(render)}
-function vToday(){var d=S.day,picks=d&&d.picks;if(S.err&&!d)return errBox();if(!picks||!picks.length)return '<div class="card empty">'+t('none')+'</div>';var s=sum(picks);var h='<div class="card hero"><div class="k">'+t('tipsToday')+' · '+dayName(d.d)+'</div><div class="big '+(s.profit>0?'':'')+'">'+signed(s.profit)+'</div><div class="grid3"><div><b>'+s.w+'</b><span>'+t('won')+'</span></div><div><b>'+s.l+'</b><span>'+t('lost')+'</span></div><div><b>'+s.pd+'</b><span>'+t('pending')+'</span></div></div></div>';
-var order=picks.slice().sort(function(a,b){return Date.parse(a.utc)-Date.parse(b.utc)});h+=order.map(function(p){return tipCard(p)}).join('');if(d.created)h+='<p class="note" style="text-align:center">'+t('published')+': '+new Date(d.created).toLocaleString(lang==='en'?'en-GB':lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+t('stake10')+'</p>';return h}
-function vSnow(){var s=S.snow;if(!s)return S.err?errBox():'<div class="empty">…</div>';var cur=s.pick||s.pending,step=cur?cur.step:s.next.step,stake=cur?cur.stake:s.next.stake;var dots='';for(var i=1;i<=4;i++)dots+='<span class="'+(i<step?'done':i===step?'cur':'')+'"></span>';
-var h='<div class="card hero"><div class="k">'+t('snowTitle')+' · '+t('step',{n:step})+'</div><div class="big">'+num(stake)+' '+t('units')+' <span style="font-size:14px;color:#A9B6CC;font-weight:600">'+t('atStake')+'</span></div><div class="dots">'+dots+'</div><div class="grid3"><div><b style="color:'+(s.profit<0?'#FF8A9B':'#5FF0C2')+'">'+signed(s.profit)+'</b><span>'+t('total')+'</span></div><div><b>'+s.done+'</b><span>'+t('complete')+'</span></div><div><b>'+s.burst+'</b><span>'+t('burst')+'</span></div></div></div>';
-if(cur){h+=tipCard(cur,'<div class="note" style="margin-top:6px">'+t('step',{n:cur.step})+': <b>'+num(cur.stake)+' '+t('units')+'</b> → '+t('ifWin',{r:'<b>'+num(cur.stake*cur.odd)+' '+t('units')+'</b>'})+'</div>')}else h+='<div class="card empty">'+(s.pending?t('snowWait'):t('snowNone'))+'</div>';
-h+='<p class="note" style="padding:0 4px">'+t('snowHow')+'</p>';var hist=(s.hist||[]).filter(function(x){return x.res&&x.res!=='V'});if(hist.length){h+='<h2>'+t('record')+'</h2>'+hist.map(function(x){return tipCard(x)}).join('')}return h}
-function vRecord(){var H=S.hist;if(!H)return S.err?errBox():'<div class="empty">…</div>';var days=H.days||[];var n=H.w+H.l,first=days.length?days[days.length-1].d:null;var h='<div class="card hero"><div class="k">'+t('recordTitle')+'</div><div class="big">'+signed(H.profit)+'</div><div class="grid3"><div><b>'+(n?Math.round(H.w/n*100):0)+'%</b><span>'+t('winRate')+'</span></div><div><b>'+n+'</b><span>'+t('tips')+'</span></div><div><b>'+(H.staked?(H.profit/H.staked*100>0?'+':'')+num(H.profit/H.staked*100,1)+'%':'—')+'</b><span>'+t('roi')+'</span></div></div></div><p class="note" style="padding:0 4px">'+t('recordNote')+(first?' '+t('since')+' '+dayName(first)+'.':'')+' '+t('stake10')+'.</p>';
-h+=days.map(function(dd){var s=sum(dd.picks),op=S.open[dd.d];return '<div class="card day" data-day="'+dd.d+'"><div class="h"><b>'+dayName(dd.d)+'</b><span class="muted">'+s.w+' '+t('won').toLowerCase()+' · '+s.l+' '+t('lost').toLowerCase()+(s.pd?' · '+s.pd+' '+t('pending').toLowerCase():'')+'</span><span class="'+(s.profit>=0?'pos':'neg')+'">'+signed(s.profit)+'</span></div></div>'+(op?dd.picks.slice().sort(function(a,b){return Date.parse(a.utc)-Date.parse(b.utc)}).map(function(p){return tipCard(p)}).join(''):'')}).join('');return h}
-function vSettings(){var h='<h2>'+t('lang')+'</h2><div class="seg">'+LANGS.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(l[0]===lang?'on':'')+'">'+l[1]+'</button>'}).join('')+'</div><h2>'+t('theme')+'</h2><div class="seg">'+[['light','☀️'],['dark','🌙'],['auto','📱']].map(function(x){return '<button data-theme="'+x[0]+'" class="'+(x[0]===theme?'on':'')+'">'+x[1]+' '+t(x[0])+'</button>'}).join('')+'</div><h2>'+t('about')+'</h2><div class="card"><p class="note" style="margin:0 0 10px">'+t('disc')+'</p><p class="note" style="margin:0 0 10px"><b>18+</b> · '+t('help')+'</p><p class="note" style="margin:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> · <a href="mailto:afiliados@apostamelhor.pt" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center">Tipora · v1.0</p>';return h}
-function errBox(){return '<div class="card empty">'+t('error')+'<br><br><button class="seg" data-retry="1" style="border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 18px;background:var(--card);font-weight:700">'+t('retry')+'</button></div>'}
-function render(){var V={today:vToday,snow:vSnow,record:vRecord,settings:vSettings}[tab];document.getElementById('view').innerHTML=V();document.getElementById('title').textContent=tab==='today'?'Tipora':t(tab);document.documentElement.lang=lang;
-document.getElementById('tabs').innerHTML=[['today','🎯'],['snow','❄️'],['record','📈'],['settings','⚙️']].map(function(x){return '<button data-tab="'+x[0]+'" class="'+(x[0]===tab?'on':'')+'"><i>'+x[1]+'</i>'+t(x[0])+'</button>'}).join('')}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-tab],[data-lang],[data-theme],[data-day],[data-retry],a[data-ext]');if(!b)return;
-if(b.dataset.tab){tab=b.dataset.tab;window.scrollTo(0,0);render();return}
-if(b.dataset.lang){lang=b.dataset.lang;store('tp_lang',lang);render();return}
-if(b.dataset.theme){theme=b.dataset.theme;store('tp_theme',theme);applyTheme();render();return}
-if(b.dataset.day){S.open[b.dataset.day]=!S.open[b.dataset.day];render();return}
-if(b.dataset.retry){load();return}
-if(b.dataset.ext){var C=window.Capacitor,BR=C&&C.Plugins&&C.Plugins.Browser;if(BR&&b.href.indexOf('mailto:')<0){e.preventDefault();BR.open({url:b.href})}}});
-try{var C=window.Capacitor;if(C&&C.Plugins&&C.Plugins.App)C.Plugins.App.addListener('backButton',function(){if(tab!=='today'){tab='today';render()}else C.Plugins.App.exitApp()});if(C&&C.Plugins&&C.Plugins.App)C.Plugins.App.addListener('resume',load)}catch(e){}
-render();load();setInterval(function(){if(!document.hidden)load()},120000);
+function spark(days){
+  var pts=[0],acc=0;days.slice().reverse().forEach(function(d){acc+=sum(d.picks).profit;pts.push(acc)});
+  if(pts.length<3)return '';var W=320,H=64,mn=Math.min.apply(0,pts.concat([0])),mx=Math.max.apply(0,pts.concat([0])),r=(mx-mn)||1;
+  var X=function(i){return 4+i*(W-8)/(pts.length-1)},Y=function(v){return 6+(H-12)*(1-(v-mn)/r)};
+  var d=pts.map(function(v,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' '),last=pts[pts.length-1],c=last>=0?'#5FE3A1':'#FF8E92';
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(t('fullRec'))+'"><line x1="0" x2="'+W+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function get(u){return fetch(API+u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function load(){S.err=false;var b=document.getElementById('refresh');b.classList.add('spin');var d=lisbon(Date.now());
+  return Promise.all([get('/api/tips/day?d='+d).then(function(x){S.day=x}),get('/api/tips/history').then(function(x){S.hist=x}),get('/api/snow').then(function(x){S.snow=x})])
+  .catch(function(){S.err=true}).then(function(){S.loading=false;b.classList.remove('spin');render()})}
+function skel(n){var s='';for(var i=0;i<n;i++)s+='<div class="sk"></div>';return s}
+function errBox(){return '<div class="empty"><b>'+t('err')+'</b>'+t('errSub')+'</div>'}
+function vToday(){
+  if(S.loading)return skel(4);var d=S.day,picks=d&&d.picks,H=S.hist,h='';if(S.err&&!d)return errBox();
+  if(picks&&picks.length){var s=sum(picks);
+    h+='<section class="board"><div class="when">'+t('tagToday')+(d.d===lisbon(Date.now())?'':', '+dayName(d.d,true))+'</div><div class="pl">'+signed(s.profit)+'<small>'+t('u')+'</small></div><div class="sub">'+t('stake')+'</div>'+
+      '<div class="score"><div class="w"><b>'+s.w+'</b><span>'+t('won')+'</span></div><div class="l"><b>'+s.l+'</b><span>'+t('lost')+'</span></div><div class="p"><b>'+s.pd+'</b><span>'+t('pending')+'</span></div></div></section>';
+    h+=picks.slice().sort(function(a,b){var ra=a.res?1:0,rb=b.res?1:0;return ra-rb||Date.parse(a.utc)-Date.parse(b.utc)}).map(function(p){return ticket(p)}).join('');
+  } else h+='<div class="empty"><b>'+t('none')+'</b>'+t('noneSub')+'</div>';
+  if(H&&H.days&&H.days.length){var first=H.days[H.days.length-1].d;h+='<h2>'+t('fullRec')+'<button data-tab="record">'+t('record')+'</button></h2><section class="board" style="padding-bottom:8px"><div class="when">'+t('sinceStart',{d:dayName(first,true)})+'</div><div class="pl" style="font-size:42px">'+signed(H.profit)+'<small>'+t('u')+'</small></div>'+spark(H.days)+'</section>'}
+  return h}
+function vSnow(){
+  if(S.loading)return skel(3);var s=S.snow;if(!s)return errBox();var cur=s.pick||s.pending,step=cur?cur.step:s.next.step,stake=cur?cur.stake:s.next.stake;
+  var heights=[30,46,64,86,110],rungs='',labs='';
+  for(var k=1;k<=5;k++){var cls=k<step?'done':k===step?'cur':k===5?'goal':'';rungs+='<div class="rung '+cls+'" style="height:'+heights[k-1]+'px">'+(k===5?'★':k)+'</div>';labs+='<span>'+(k===5?t('complete'):k===step?num(stake,0):'')+'</span>'}
+  var h='<section class="ladder"><div class="head"><b>'+t('snowHead',{n:step})+'</b><span class="note" style="margin:0">'+t('snowStake',{s:num(stake)})+'</span></div><div class="rungs">'+rungs+'</div><div class="rlab">'+labs+'</div>'+
+    '<div class="trio"><div><b class="'+(s.profit>=0?'pos':'neg')+'">'+signed(s.profit)+'</b><span>'+t('total')+'</span></div><div><b>'+s.done+'</b><span>'+t('complete')+'</span></div><div><b>'+s.burst+'</b><span>'+t('burst')+'</span></div></div></section>';
+  h+='<h2>'+t('snowNow')+'</h2>';
+  h+=cur?ticket(cur,'<div class="edge" style="color:var(--ink)"><b>'+t('ifWin',{r:num(cur.stake*cur.odd)})+'</b></div>'):'<div class="empty">'+(s.pending?t('snowWait'):t('snowNone'))+'</div>';
+  h+='<p class="note">'+t('snowHow')+'</p>';
+  var past=(s.hist||[]).filter(function(x){return x.res&&x.res!=='V'});if(past.length)h+='<h2>'+t('past')+'</h2>'+past.map(function(x){return ticket(x)}).join('');
+  return h}
+function vRecord(){
+  if(S.loading)return skel(5);var H=S.hist;if(!H)return errBox();var days=H.days||[],n=H.w+H.l;
+  var h='<section class="board"><div class="when">'+(days.length?t('sinceStart',{d:dayName(days[days.length-1].d,true)}):'')+'</div><div class="pl">'+signed(H.profit)+'<small>'+t('u')+'</small></div>'+spark(days)+
+    '<div class="score"><div><b>'+(n?Math.round(H.w/n*100):0)+'%</b><span>'+t('winRate')+'</span></div><div><b>'+n+'</b><span>'+t('tips')+'</span></div><div><b>'+(H.staked?(H.profit>=0?'+':'−')+num(Math.abs(H.profit/H.staked*100),1)+'%':'—')+'</b><span>'+t('roi')+'</span></div></div></section><p class="note">'+t('recNote')+' '+t('stake')+'.</p>';
+  h+=days.map(function(dd){var s=sum(dd.picks),op=!!S.open[dd.d],ord=dd.picks.slice().sort(function(a,b){return Date.parse(a.utc)-Date.parse(b.utc)});
+    var pips=ord.map(function(p){var st=status(p);return '<i class="'+(st==='LIVE'?'P':st)+'"></i>'}).join('');
+    return '<button class="day'+(op?' open':'')+'" data-day="'+dd.d+'" aria-expanded="'+op+'"><span class="d"><b>'+dayName(dd.d)+'</b><span>'+s.w+'–'+s.l+(s.pd?' · '+s.pd+' '+t('pending').toLowerCase():'')+'</span></span><span class="pips">'+pips+'</span><span class="r '+(s.profit>=0?'pos':'neg')+'">'+signed(s.profit)+'</span>'+svg('chev','chev')+'</button>'+
+      (op?ord.map(function(p){return ticket(p)}).join(''):'')}).join('');
+  return h}
+function vSettings(){
+  return '<h2>'+t('lang')+'</h2><div class="group">'+LANGS.map(function(l){return '<button class="opt'+(l[0]===lang?' on':'')+'" data-lang="'+l[0]+'">'+l[1]+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
+    '<h2>'+t('theme')+'</h2><div class="group">'+['light','dark','auto'].map(function(k){return '<button class="opt'+(k===theme?' on':'')+'" data-theme="'+k+'">'+t(k)+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
+    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="'+API+'/tipora/support" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.1</p>'}
+function gate(){var g=document.getElementById('gate');if(store('tp_adult')==='1'){g.innerHTML='';return}
+  g.innerHTML='<div class="gate" role="dialog" aria-modal="true"><img class="logo" src="icon.png" alt="Tipora"><h1>'+esc(t('gateTitle'))+'</h1><p>'+esc(t('gateText'))+'</p><div class="langs">'+LANGS.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(l[0]===lang?'on':'')+'">'+l[1]+'</button>'}).join('')+'</div><button class="go" data-adult="1">'+esc(t('gateGo'))+'</button><small>'+esc(t('gateNote'))+'</small></div>'}
+function render(){
+  var V={today:vToday,snow:vSnow,record:vRecord,settings:vSettings}[tab];document.getElementById('view').innerHTML=V();document.documentElement.lang=lang;
+  document.getElementById('sub').textContent=tab==='today'?'':t(tab);
+  document.getElementById('tabs').innerHTML=['today','snow','record','settings'].map(function(k){return '<button data-tab="'+k+'" class="'+(k===tab?'on':'')+'"'+(k===tab?' aria-current="page"':'')+'>'+svg(k)+t(k)+'</button>'}).join('');gate()}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-tab],[data-lang],[data-theme],[data-day],[data-adult],a[data-ext]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;window.scrollTo(0,0);render();return}
+  if(b.dataset.lang){lang=b.dataset.lang;store('tp_lang',lang);render();return}
+  if(b.dataset.theme){theme=b.dataset.theme;store('tp_theme',theme);applyTheme();render();return}
+  if(b.dataset.day){S.open[b.dataset.day]=!S.open[b.dataset.day];render();return}
+  if(b.dataset.adult){store('tp_adult','1');render();return}
+  if(b.dataset.ext){var BR=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(BR){e.preventDefault();BR.open({url:b.href})}}});
+document.getElementById('refresh').addEventListener('click',load);
+try{var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){A.addListener('backButton',function(){if(tab!=='today'){tab='today';render()}else A.exitApp()});A.addListener('resume',load)}}catch(e){}
+render();load();setInterval(function(){if(!document.hidden)load()},120000);setInterval(function(){if(!document.hidden&&tab==='today')render()},60000);
 })();
 </script>
 </body>
