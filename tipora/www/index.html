@@ -43,26 +43,26 @@ html.dark .board{background:#1B2744}
 .score span{font-size:13px;color:#C9D4EA}
 .score .w b{color:#5FE3A1}.score .l b{color:#FF8E92}.score .p b{color:#FFD173}
 .spark{display:block;width:100%;height:64px;margin-top:12px}
-.ticket{display:flex;background:var(--paper);border-radius:16px;margin-bottom:12px;position:relative;box-shadow:0 1px 0 var(--rule)}
-.ticket .main{flex:1;min-width:0;padding:13px 14px 12px}
-.ticket .stub{width:92px;flex-shrink:0;border-left:2px dashed var(--rule);padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
-.ticket .stub::before,.ticket .stub::after{content:'';position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--field)}
-.ticket .stub::before{top:-9px}.ticket .stub::after{bottom:-9px}
-.lg{font-size:14px;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ticket{display:flex;background:var(--paper);border-radius:12px;margin-bottom:6px;position:relative;box-shadow:0 1px 0 var(--rule)}
+.ticket .main{flex:1;min-width:0;padding:8px 11px 8px}
+.ticket .stub{width:70px;flex-shrink:0;border-left:2px dashed var(--rule);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.ticket .stub::before,.ticket .stub::after{content:'';position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:var(--field)}
+.ticket .stub::before{top:-7px}.ticket .stub::after{bottom:-7px}
+.lg{font-size:12.5px;line-height:1.2;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .lg .t{font-weight:600;color:var(--ink)}
-.match{font:700 22px/1.12 var(--num);margin:5px 0 7px;letter-spacing:.1px}
-.match .sc{display:inline-block;margin-left:6px;padding:0 7px;border-radius:7px;background:var(--ink);color:var(--paper);white-space:nowrap;font-size:18px;line-height:1.35;vertical-align:2px}
-.pick{font-weight:700;font-size:16.5px;color:var(--cobalt)}
-.edge{margin-top:9px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}
-.edge i{flex:1;height:6px;border-radius:99px;background:var(--rule);position:relative;overflow:hidden;max-width:140px}
+.match{font:700 18px/1.15 var(--num);margin:2px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.1px}
+.match .sc{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;font-size:15px!important;background:var(--ink);color:var(--paper);white-space:nowrap;font-size:18px;line-height:1.35;vertical-align:2px}
+.pick{font-weight:700;font-size:14.5px;line-height:1.25;color:var(--cobalt);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.edge{margin-top:3px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.edge i{flex:1;height:4px;border-radius:99px;background:var(--rule);position:relative;overflow:hidden;max-width:90px}
 .edge i::after{content:'';position:absolute;inset:0;width:var(--w);background:var(--cobalt);border-radius:99px}
-.odd{font:800 36px/1 var(--num);letter-spacing:-.3px}
-.odd-l{font-size:13px;color:var(--ink2);margin-top:2px}
-.state{margin-top:8px;font:700 13px/1 var(--txt);padding:5px 8px;border-radius:8px;white-space:nowrap}
+.odd{font:800 25px/1 var(--num);letter-spacing:-.2px}
+.odd-l{display:none}
+.state{margin-top:5px;font:700 11px/1 var(--txt);padding:3px 6px;border-radius:6px;white-space:nowrap}
 .s-P{background:var(--amberSoft);color:var(--amber)}.s-LIVE{background:var(--live);color:#fff}.s-W{background:var(--grassSoft);color:var(--grass)}.s-L{background:var(--redSoft);color:var(--red)}.s-V{background:var(--rule);color:var(--ink2)}
 .s-LIVE::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25}}
-.stamp{position:absolute;right:104px;bottom:12px;transform:rotate(-9deg);font:800 16px/1 var(--num);letter-spacing:1px;padding:4px 8px;border:2.5px solid currentColor;border-radius:8px;opacity:.85;pointer-events:none}
+.stamp{position:absolute;right:80px;bottom:8px;transform:rotate(-9deg);font:800 12.5px/1 var(--num);letter-spacing:.8px;padding:3px 6px;border:2px solid currentColor;border-radius:6px;opacity:.85;pointer-events:none}
 .stamp.W{color:var(--grass)}.stamp.L{color:var(--red)}
 .ticket.done-L .match,.ticket.done-L .pick{opacity:.55}
 h2{font:700 16px/1.2 var(--txt);color:var(--ink);margin:24px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
@@ -209,7 +209,7 @@ function vRecord(){
 function vSettings(){
   return '<h2>'+t('lang')+'</h2><div class="group">'+LANGS.map(function(l){return '<button class="opt'+(l[0]===lang?' on':'')+'" data-lang="'+l[0]+'">'+l[1]+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
     '<h2>'+t('theme')+'</h2><div class="group">'+['light','dark','auto'].map(function(k){return '<button class="opt'+(k===theme?' on':'')+'" data-theme="'+k+'">'+t(k)+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
-    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="'+API+'/tipora/support" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.1</p>'}
+    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="'+API+'/tipora/support" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.2</p>'}
 function gate(){var g=document.getElementById('gate');if(store('tp_adult')==='1'){g.innerHTML='';return}
   g.innerHTML='<div class="gate" role="dialog" aria-modal="true"><img class="logo" src="icon.png" alt="Tipora"><h1>'+esc(t('gateTitle'))+'</h1><p>'+esc(t('gateText'))+'</p><div class="langs">'+LANGS.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(l[0]===lang?'on':'')+'">'+l[1]+'</button>'}).join('')+'</div><button class="go" data-adult="1">'+esc(t('gateGo'))+'</button><small>'+esc(t('gateNote'))+'</small></div>'}
 function render(){
