@@ -10,3 +10,4 @@ ios/App/build/
 ios/DerivedData/
 *.ipa
 *.xcarchive
+ios/App/CapApp-SPM/symlinks/
