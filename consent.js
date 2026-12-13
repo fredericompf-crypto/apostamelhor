@@ -28,7 +28,9 @@
     var a = document.createElement('button'); a.id = 'am-theme-link'; a.type = 'button';
     a.style.cssText = 'display:inline-block;margin:10px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D5DAE1;background:#FFFFFF;color:#14181F;font:600 13px Inter,system-ui,sans-serif;cursor:pointer';
     a.addEventListener('click', function () { window.amTheme.set(dark(getT()) ? 'light' : 'dark'); });
-    var w = document.createElement('div'); w.style.cssText = 'text-align:center'; w.appendChild(a); f.appendChild(w); apply();
+    var tg = document.createElement('a'); tg.href = 'https://t.me/apostamelhor'; tg.target = '_blank'; tg.rel = 'noopener'; tg.textContent = '✈️ Segue-nos no Telegram';
+    tg.style.cssText = 'display:inline-flex;align-items:center;margin:10px 6px 0;min-height:40px;padding:0 16px;border-radius:999px;background:#229ED9;color:#FFFFFF;font:700 13px Inter,system-ui,sans-serif;text-decoration:none';
+    var w = document.createElement('div'); w.style.cssText = 'text-align:center'; w.appendChild(tg); w.appendChild(a); f.appendChild(w); apply();
   }
   setTimeout(footLink, 800); setTimeout(footLink, 3000);
 })();

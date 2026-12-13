@@ -6,6 +6,7 @@
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
 import { postAll, msgTips, msgResults, msgMonth, channels, langOf } from '../../../lib/tg.js';
+import { amTips, amResults, amMonth, amSnow, amEscola } from '../../../lib/tg-am.js';
 const SINCE = '2026-12-08';
 const lisbon = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
 const hourLx = () => +new Date().toLocaleTimeString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Lisbon' }).slice(0, 2);
@@ -36,38 +37,50 @@ export async function onRequestGet(context) {
   if (await cache.match(lockKey)) return out({ ok: true, skipped: true });
   await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=50' } }));
   const done = [], now = Date.now(), today = lisbon(now), yest = lisbon(now - 86400e3);
-  // 1) Apostas do dia
+  // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
+  const KINDS = [
+    { k: '', pre: 'tg_', tips: (l, d, p) => msgTips(l, d, p), res: (l, d, p) => msgResults(l, d, p), month: (l, m, days) => msgMonth(l, m, days) },
+    { k: 'am', pre: 'tg_am_', tips: (l, d, p) => amTips(d, p), res: (l, d, p) => amResults(d, p), month: (l, m, days) => amMonth(m, days) }
+  ];
   const day = await kvGet(env, 'tips_' + today);
-  if (day && day.picks && day.picks.length) {
-    const sent = (await kvGet(env, 'tg_tips_' + today)) || [];
-    const fresh = day.picks.filter((p) => sent.indexOf(p.src + p.id) < 0 && Date.parse(p.utc) > now + 10 * 60e3);
-    if (fresh.length && (sent.length || day.picks.length >= 8 || hourLx() >= 10)) {
-      const n = await postAll(env, (l) => msgTips(l, today, fresh));
-      if (n) { await kvPut(env, 'tg_tips_' + today, sent.concat(fresh.map((p) => p.src + p.id))); done.push('tips:' + fresh.length + '→' + n); }
-    }
-  }
-  // 2) Resultados (ontem e hoje), quando já não há nada por acertar
-  for (const d of [yest, today]) {
-    if (await kvGet(env, 'tg_res_' + d)) continue;
-    let dd = await kvGet(env, 'tips_' + d); if (!dd || !dd.picks || !dd.picks.length) continue;
-    if (!(await kvGet(env, 'tg_tips_' + d))) continue; // só fecha dias que foram publicados
-    dd = await settleDay(context, d, dd);
-    if (dd.picks.some((p) => !p.res)) continue;
-    const n = await postAll(env, (l) => msgResults(l, d, dd.picks));
-    if (n) { await kvPut(env, 'tg_res_' + d, 1); done.push('res:' + d); }
-  }
-  // 3) Mês fechado
-  if (today.slice(8) === '01' && hourLx() >= 9) {
-    const pm = lisbon(now - 2 * 86400e3).slice(0, 7);
-    if (!(await kvGet(env, 'tg_month_' + pm))) {
-      const idx = ((await kvGet(env, 'tips_index')) || []).filter((d) => d >= SINCE && d.slice(0, 7) === pm);
-      const days = [];
-      for (const d of idx) { const dd = await kvGet(env, 'tips_' + d); if (dd && dd.picks) days.push({ d, picks: dd.picks }); }
-      if (days.length) {
-        const n = await postAll(env, (l) => msgMonth(l, pm, days));
-        if (n) { await kvPut(env, 'tg_month_' + pm, 1); done.push('month:' + pm); }
+  for (const K of KINDS) {
+    // 1) Apostas do dia
+    if (day && day.picks && day.picks.length) {
+      const sent = (await kvGet(env, K.pre + 'tips_' + today)) || [];
+      const fresh = day.picks.filter((p) => sent.indexOf(p.src + p.id) < 0 && Date.parse(p.utc) > now + 10 * 60e3);
+      if (fresh.length && (sent.length || day.picks.length >= 8 || hourLx() >= 10)) {
+        const n = await postAll(env, (l) => K.tips(l, today, fresh), K.k);
+        if (n) { await kvPut(env, K.pre + 'tips_' + today, sent.concat(fresh.map((p) => p.src + p.id))); done.push(K.k + 'tips:' + fresh.length + '→' + n); }
       }
     }
+    // 2) Resultados (ontem e hoje), quando já não há nada por acertar
+    for (const d of [yest, today]) {
+      if (await kvGet(env, K.pre + 'res_' + d)) continue;
+      let dd = await kvGet(env, 'tips_' + d); if (!dd || !dd.picks || !dd.picks.length) continue;
+      if (!(await kvGet(env, K.pre + 'tips_' + d))) continue; // só fecha dias que foram publicados
+      dd = await settleDay(context, d, dd);
+      if (dd.picks.some((p) => !p.res)) continue;
+      const n = await postAll(env, (l) => K.res(l, d, dd.picks), K.k);
+      if (n) { await kvPut(env, K.pre + 'res_' + d, 1); done.push(K.k + 'res:' + d); }
+    }
+    // 3) Mês fechado
+    if (today.slice(8) === '01' && hourLx() >= 9) {
+      const pm = lisbon(now - 2 * 86400e3).slice(0, 7);
+      if (!(await kvGet(env, K.pre + 'month_' + pm))) {
+        const idx = ((await kvGet(env, 'tips_index')) || []).filter((d) => d >= SINCE && d.slice(0, 7) === pm), days = [];
+        for (const d of idx) { const dd = await kvGet(env, 'tips_' + d); if (dd && dd.picks) days.push({ d, picks: dd.picks }); }
+        if (days.length) { const n = await postAll(env, (l) => K.month(l, pm, days), K.k); if (n) { await kvPut(env, K.pre + 'month_' + pm, 1); done.push(K.k + 'month:' + pm); } }
+      }
+    }
+  }
+  // Só no canal apostamelhor: bola de neve (quando a aposta do dia fica fixada) e dica da Escola (a partir das 16h)
+  if (!(await kvGet(env, 'tg_am_snow_' + today))) {
+    try { const sn = await (await fetch(new URL('/api/snow', context.request.url))).json(); const txt = sn && sn.pick && sn.pick.d === today && Date.parse(sn.pick.utc) > now + 10 * 60e3 ? amSnow(sn) : null;
+      if (txt) { const n = await postAll(env, () => txt, 'am'); if (n) { await kvPut(env, 'tg_am_snow_' + today, 1); done.push('am-snow'); } } } catch (e) {}
+  }
+  if (hourLx() >= 16 && !(await kvGet(env, 'tg_am_esc_' + today))) {
+    const k = Math.floor(Date.parse(today + 'T12:00:00Z') / 86400e3);
+    const n = await postAll(env, () => amEscola(k), 'am'); if (n) { await kvPut(env, 'tg_am_esc_' + today, 1); done.push('am-escola'); }
   }
   return out({ ok: true, done });
 }
