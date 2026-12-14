@@ -27,7 +27,7 @@ export async function onRequestGet(context) {
         if (!g.ok) { res[c] = 'não existe'; continue; }
         const m = await (await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/getChatMember?chat_id=' + g.result.id + '&user_id=' + me.result.id)).json().catch(() => ({}));
         if (!m.ok || m.result.status !== 'administrator' || m.result.can_post_messages === false) { res[c] = 'o bot não é administrador'; continue; }
-        ch[String(g.result.id)] = { lang: langOf(g.result.title), title: g.result.title || c }; res[c] = 'ok';
+        ch[String(g.result.id)] = { lang: langOf(g.result.title), title: g.result.title || c, user: g.result.username || '' }; res[c] = 'ok';
       }
       await kvPut(env, 'tg_channels', ch);
     }

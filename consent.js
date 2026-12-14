@@ -85,3 +85,24 @@
   function start() { if (EMB) return; var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') banner(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+// Convite para o canal de Telegram: aparece uma só vez, ao fim de 25 s de visita, só no site (não na app nem dentro dela),
+// e nunca por cima da escolha dos cookies. Fecha e não volta; se clicar em «Seguir», também não volta.
+(function () {
+  try {
+    if (window.self !== window.top) return;
+    var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return;
+    if (/^\/(app|tipora|admin)/.test(location.pathname)) return;
+    if (localStorage.getItem('am_tg_inv')) return;
+    if (!localStorage.getItem('am_consent_v1')) return; // primeiro a escolha dos cookies, só na visita seguinte o convite
+  } catch (e) { return; }
+  setTimeout(function () {
+    var d = document.createElement('div'); d.className = 'am-noinv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Canal de Telegram');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;max-width:420px;margin:0 auto;background:#229ED9;color:#fff;border-radius:16px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.35 Inter,system-ui,sans-serif';
+    d.innerHTML = '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px">Apostas do dia no Telegram</b>De manhã as apostas, à noite os resultados. Grátis.</div>' +
+      '<a href="https://t.me/apostamelhor" target="_blank" rel="noopener" style="background:#fff;color:#229ED9;font-weight:800;border-radius:99px;padding:9px 15px;text-decoration:none;white-space:nowrap">Seguir</a>' +
+      '<button type="button" aria-label="Fechar" style="background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:4px;cursor:pointer">×</button>';
+    var close = function () { try { localStorage.setItem('am_tg_inv', String(Date.now())); } catch (e) {} d.remove(); };
+    d.querySelector('button').onclick = close; d.querySelector('a').addEventListener('click', close);
+    document.body.appendChild(d);
+  }, 25000);
+})();
