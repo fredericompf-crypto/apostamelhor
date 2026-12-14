@@ -63,7 +63,7 @@ jobs:
           git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
           git add downloads/apostamelhor.apk mobile/assetlinks.json mobile/keystore.p12
           git commit -m "App Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
-          git pull --rebase && git push
+          git stash -u -q || true; git pull --rebase && git push
       - uses: actions/upload-artifact@v4
         with: { name: apostamelhor-android, path: 'mobile/android/app/build/outputs/**/*.a*' }
 
