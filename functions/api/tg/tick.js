@@ -75,8 +75,14 @@ export async function onRequestGet(context) {
   }
   // Só no canal apostamelhor: bola de neve (quando a aposta do dia fica fixada) e dica da Escola (a partir das 16h)
   if (!(await kvGet(env, 'tg_am_snow_' + today))) {
-    try { const sn = await (await fetch(new URL('/api/snow', context.request.url))).json(); const txt = sn && sn.pick && sn.pick.d === today && Date.parse(sn.pick.utc) > now + 10 * 60e3 ? amSnow(sn) : null;
+    try { const sn = await (await fetch(new URL('/api/snow', context.request.url))).json(); let txt = sn && sn.pick && sn.pick.d === today && Date.parse(sn.pick.utc) > now + 10 * 60e3 ? amSnow(sn) : null;
+      if (txt && (await kvGet(env, 'tg_am_snow_fix_' + today))) txt = '🔁 <b>Atualização:</b> trocámos a aposta de hoje da bola de neve por uma mais segura.\n\n' + txt;
       if (txt) { const n = await postAll(env, () => txt, 'am'); if (n) { await kvPut(env, 'tg_am_snow_' + today, 1); done.push('am-snow'); } } } catch (e) {}
+  }
+  const skip = await kvGet(env, 'tg_am_snow_skip_' + today);
+  if (skip && skip !== 1) {
+    const n = await postAll(env, () => '🔁 <b>Bola de neve: hoje sem aposta</b>\n\nRetirámos ' + String(skip).replace(/</g, '&lt;') + '. Hoje não há nenhum jogo com odd entre 2,00 e 2,40 em que o nosso modelo e as casas estejam de acordo. A bola fica no mesmo degrau e segue amanhã.\n\n<i>18+ · Joga com responsabilidade · Linha 1414</i>', 'am');
+    if (n) { await kvPut(env, 'tg_am_snow_skip_' + today, 1); done.push('am-snow-skip'); }
   }
   if (hourLx() >= 16 && !(await kvGet(env, 'tg_am_esc_' + today))) {
     const k = Math.floor(Date.parse(today + 'T12:00:00Z') / 86400e3);
