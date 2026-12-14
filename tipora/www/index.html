@@ -233,7 +233,7 @@ function load(){S.err=false;var b=document.getElementById('refresh');b.classList
 function skel(n){var s='';for(var i=0;i<n;i++)s+='<div class="sk"></div>';return s}
 function errBox(){return '<div class="empty"><b>'+t('err')+'</b>'+t('errSub')+'</div>'}
 // Canais de Telegram da Tipora por língua (o inglês entra quando estiver ligado)
-var TGC={es:'tiporaes',it:'tiporait',de:'tiporade',pt:'tiporapt'};
+var TGC={en:'tiporatipsapp',es:'tiporaes',it:'tiporait',de:'tiporade',pt:'tiporapt'};
 function tgCard(){var c=TGC[lang];if(!c)return '';return '<a class="tgc" href="https://t.me/'+c+'" data-ext="1"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M5.4 11.7l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.8z" fill="#229ED9"/></svg><span style="flex:1;min-width:0"><b>'+t('tgT')+'</b><span class="s">'+t('tgS')+'</span></span><span class="bt">'+t('tgB')+'</span></a>'}
 function vToday(){
   if(S.loading)return skel(4);var d=S.day,picks=d&&d.picks,H=S.hist,h='';if(S.err&&!d)return errBox();
@@ -273,7 +273,7 @@ function vRecord(){
 function vSettings(){
   return '<h2>'+t('lang')+'</h2><div class="group">'+LANGS.map(function(l){return '<button class="opt'+(l[0]===lang?' on':'')+'" data-lang="'+l[0]+'">'+l[1]+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
     (typeof FM!=='undefined'&&FM?'<h2>'+t('notifs')+'</h2><div class="group"><button class="opt'+(store('tp_notif')!=='0'?' on':'')+'" data-notif="1"><span>'+t('notif')+'<br><small style="color:var(--ink2);font-size:13.5px;font-weight:400">'+t('notifSub')+'</small></span><span class="tick">✓</span></button></div>':'')+tgCard()+'<h2>'+t('theme')+'</h2><div class="group">'+['light','dark','auto'].map(function(k){return '<button class="opt'+(k===theme?' on':'')+'" data-theme="'+k+'">'+t(k)+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
-    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="'+API+'/tipora/support" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.7</p>'}
+    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="'+API+'/tipora/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="'+API+'/tipora/support" data-ext="1">'+t('contact')+'</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.8</p>'}
 function gate(){var g=document.getElementById('gate');if(store('tp_adult')==='1'){g.innerHTML='';return}
   g.innerHTML='<div class="gate" role="dialog" aria-modal="true"><img class="logo" src="icon.png" alt="Tipora"><h1>'+esc(t('gateTitle'))+'</h1><p>'+esc(t('gateText'))+'</p><div class="langs">'+LANGS.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(l[0]===lang?'on':'')+'">'+l[1]+'</button>'}).join('')+'</div><button class="go" data-adult="1">'+esc(t('gateGo'))+'</button><small>'+esc(t('gateNote'))+'</small></div>'}
 var PK={},SH=null,shTimer=null;
