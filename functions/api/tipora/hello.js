@@ -14,3 +14,11 @@ export async function onRequestPost(context) {
   return new Response('{"ok":true}', { headers: JSON_H });
 }
 export const onRequestOptions = () => new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' } });
+
+// Diagnóstico: /api/tipora/hello?test=1 confirma que o servidor consegue gravar (não conta nada)
+export async function onRequestGet(context) {
+  const u = new URL(context.request.url);
+  if (u.searchParams.get('test') !== '1') return new Response('{"ok":false}', { status: 405, headers: JSON_H });
+  const v = Date.now(); await kvPut(context.env, 'tp_test', v); const r = await kvGet(context.env, 'tp_test');
+  return new Response(JSON.stringify({ ok: r === v, wrote: v, read: r }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+}
