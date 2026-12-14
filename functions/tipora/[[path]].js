@@ -13,7 +13,13 @@ const SUPPORT = `<h1>Support</h1><p>Questions, problems or suggestions about Tip
 export async function onRequest({ request, env }) {
   const p = new URL(request.url).pathname.replace(/\/+$/, '');
   // Ligação usada nos canais de Telegram: loja da Google quando houver (TIPORA_PLAY_URL), até lá o APK
-  if (p === '/tipora/app') return Response.redirect(env.TIPORA_PLAY_URL || 'https://apostamelhor.pt/downloads/tipora.apk', 302);
+  // Leva sempre ao APK mais recente, com o número da versão no nome (assim nenhum telemóvel usa uma cópia antiga)
+  if (p === '/tipora/app') {
+    if (env.TIPORA_PLAY_URL) return Response.redirect(env.TIPORA_PLAY_URL, 302);
+    let f = 'tipora.apk';
+    try { const r = await env.ASSETS.fetch(new Request('https://apostamelhor.pt/downloads/tipora-latest.txt')); if (r.ok) { const t = (await r.text()).trim(); if (/^tipora-\d+\.apk$/.test(t)) f = t; } } catch (e) {}
+    return new Response(null, { status: 302, headers: { Location: 'https://apostamelhor.pt/downloads/' + f, 'Cache-Control': 'no-store' } });
+  }
   if (p === '/tipora/privacy') return page('Privacy policy', PRIVACY);
   if (p === '/tipora/support' || p === '/tipora') return page('Support', SUPPORT);
   return new Response('Not found', { status: 404 });
