@@ -1,7 +1,7 @@
 // A app Tipora avisa uma vez ao instalar (?new=1) e uma vez por dia (?day=1), com um id aleatório que não identifica ninguém.
 // Guarda só contagens: tp_installs (total), tp_inst_<dia> e tp_dau_<dia> (utilizadores ativos por dia), por língua.
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
-export async function onRequestPost(context) {
+async function count(context) {
   const env = context.env, u = new URL(context.request.url), d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
   const lang = (u.searchParams.get('lang') || 'en').slice(0, 2).replace(/[^a-z]/g, '') || 'en', isNew = u.searchParams.get('new') === '1';
   context.waitUntil((async () => {
@@ -18,7 +18,10 @@ export const onRequestOptions = () => new Response(null, { headers: { 'Access-Co
 // Diagnóstico: /api/tipora/hello?test=1 confirma que o servidor consegue gravar (não conta nada)
 export async function onRequestGet(context) {
   const u = new URL(context.request.url);
+  if (u.searchParams.get('count') === '1') return count(context);
   if (u.searchParams.get('test') !== '1') return new Response('{"ok":false}', { status: 405, headers: JSON_H });
   const v = Date.now(); await kvPut(context.env, 'tp_test', v); const r = await kvGet(context.env, 'tp_test');
   return new Response(JSON.stringify({ ok: r === v, wrote: v, read: r }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
 }
+
+export const onRequestPost = (context) => count(context);

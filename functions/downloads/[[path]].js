@@ -9,6 +9,7 @@ export async function onRequest(context) {
     if (res.ok && context.request.method === 'GET' && (!rg || /^bytes=0-/.test(rg)) && /^(tipora|apostamelhor)(-\d+)?\.(apk|aab)$/.test(f) && !/bot|crawl|spider|preview/i.test(context.request.headers.get('user-agent') || '')) {
       const key = f.replace(/-\d+/, ''), d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
       context.waitUntil((async () => { const o = (await kvGet(context.env, 'dl_' + d)) || {}; o[key] = (o[key] || 0) + 1; await kvPut(context.env, 'dl_' + d, o);
+        const ua = (await kvGet(context.env, 'dl_ua')) || []; ua.unshift([new Date().toISOString().slice(5, 16), key, (context.request.headers.get('user-agent') || '').slice(0, 140), (context.request.cf && context.request.cf.country) || '']); await kvPut(context.env, 'dl_ua', ua.slice(0, 40));
         const ix = (await kvGet(context.env, 'dl_index')) || []; if (ix.indexOf(d) < 0) { ix.push(d); await kvPut(context.env, 'dl_index', ix); } })());
     }
   } catch (e) {}
