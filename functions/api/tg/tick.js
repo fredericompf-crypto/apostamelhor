@@ -5,7 +5,7 @@
 // Cada publicação fica marcada no KV, por isso chamar várias vezes nunca repete mensagens.
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
-import { postAll, msgTips, msgResults, msgMonth, channels, langOf } from '../../../lib/tg.js';
+import { postAll, msgTips, msgResults, msgMonth, channels, langOf, welcomeAll } from '../../../lib/tg.js';
 import { amTips, amResults, amMonth, amSnow, amEscola } from '../../../lib/tg-am.js';
 const SINCE = '2026-12-08';
 const lisbon = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
@@ -36,6 +36,8 @@ export async function onRequestGet(context) {
   const lockKey = new Request('https://apostamelhor.pt/__tg_lock'), cache = caches.default;
   if (await cache.match(lockKey)) return out({ ok: true, skipped: true });
   await cache.put(lockKey, new Response('1', { headers: { 'Cache-Control': 'max-age=50' } }));
+  // Boas-vindas fixadas (só nos canais que ainda não as têm)
+  try { const w = await welcomeAll(env); if (w) { /* publicado */ } } catch (e) {}
   const done = [], now = Date.now(), today = lisbon(now), yest = lisbon(now - 86400e3);
   // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
   const KINDS = [
