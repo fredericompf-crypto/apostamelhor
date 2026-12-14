@@ -60,8 +60,9 @@ jobs:
         run: |
           mkdir -p downloads
           cp mobile/android/app/build/outputs/apk/release/app-release.apk downloads/apostamelhor.apk
+          cp mobile/android/app/build/outputs/bundle/release/app-release.aab downloads/apostamelhor.aab
           git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
-          git add downloads/apostamelhor.apk mobile/assetlinks.json mobile/keystore.p12
+          git add downloads/apostamelhor.apk downloads/apostamelhor.aab mobile/assetlinks.json mobile/keystore.p12
           git commit -m "App Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
           git stash -u -q || true; git pull --rebase && git push
       - uses: actions/upload-artifact@v4

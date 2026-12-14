@@ -52,6 +52,7 @@ jobs:
           mkdir -p downloads
           cp tipora/android/app/build/outputs/apk/release/app-release.apk downloads/tipora.apk
           rm -f downloads/tipora-*.apk; cp downloads/tipora.apk downloads/tipora-${{ github.run_number }}.apk
+          cp tipora/android/app/build/outputs/bundle/release/app-release.aab downloads/tipora.aab
           git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
           git add -A downloads/ tipora/keystore.p12
           git commit -m "Tipora Android ${{ github.run_number }} [skip actions]" || echo "sem alterações"
