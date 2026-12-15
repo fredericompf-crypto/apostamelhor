@@ -37,13 +37,17 @@ export async function onRequestPost(context) {
   const picks = (Array.isArray(b.picks) ? b.picks : []).slice(0, 25).filter((p) => p && /^a?\d{3,9}$/.test(String(p.id)) && MK[p.sel] && p.odd > 1 && p.odd < 30)
     .map((p) => ({ id: +String(p.id).replace(/^a/, ''), src: String(p.id)[0] === 'a' ? 'af' : 'fd', game: String(p.game || '').slice(0, 80), lg: String(p.lg || '').slice(0, 40), utc: String(p.utc || '').slice(0, 25), sel: p.sel, label: String(p.label || '').slice(0, 60), odd: Math.round(p.odd * 100) / 100, est: !!p.est, p: Math.round((+p.p || 0) * 1000) / 1000, res: null, score: null }));
   // Só entram jogos que ainda não começaram (mais de 5 min para o início): o histórico continua honesto
-  const fut = picks.filter((p) => Date.parse(p.utc) > Date.now() + 5 * 60e3);
+  const lx = (u) => new Date(u).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
+  const fut = picks.filter((p) => Date.parse(p.utc) > Date.now() + 5 * 60e3 && lx(p.utc) === d); // só jogos de hoje
   if (prev) {
     // Completa a lista até 20: as sugestões já guardadas nunca mudam, só se juntam jogos novos que ainda não começaram
     const have = new Set(prev.picks.map((p) => (p.src || 'fd') + p.id)), add = fut.filter((p) => !have.has(p.src + p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
     if (!add.length) return out({ ok: true, saved: false });
     prev.picks = prev.picks.concat(add.map((p) => ({ ...p, added: new Date().toISOString() })));
+    const firstReal = prev.moved && !prev.notified && prev.picks.length >= 3; // dia criado por apostas mudadas de ontem: avisar na primeira lista a sério
+    if (firstReal) prev.notified = true;
     await kvPut(env, 'tips_' + d, prev);
+    if (firstReal) context.waitUntil(notifyTips(env, prev.picks));
     return out({ ok: true, saved: true, added: add.length });
   }
   if (fut.length < 3) return out({ ok: false, error: 'sugestões insuficientes' }, 400);
