@@ -4,6 +4,13 @@ import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 async function count(context) {
   const env = context.env, u = new URL(context.request.url), d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
   const lang = (u.searchParams.get('lang') || 'en').slice(0, 2).replace(/[^a-z]/g, '') || 'en', isNew = u.searchParams.get('new') === '1';
+  const ev = u.searchParams.get('ev');
+  if (ev === 'open' || ev === 'push') {
+    // Aberturas da app e toques nas notificações, por hora de Lisboa (não conta como utilizador ativo)
+    const h = +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hour12: false }) % 24;
+    context.waitUntil((async () => { const k = 'tp_' + ev + '_' + d, v = (await kvGet(env, k)) || { n: 0, h: {} }; v.n++; v.h[h] = (v.h[h] || 0) + 1; await kvPut(env, k, v); })());
+    return new Response('{"ok":true}', { headers: JSON_H });
+  }
   context.waitUntil((async () => {
     const dau = (await kvGet(env, 'tp_dau_' + d)) || { n: 0 }; dau.n++; dau[lang] = (dau[lang] || 0) + 1; await kvPut(env, 'tp_dau_' + d, dau);
     if (isNew) {
