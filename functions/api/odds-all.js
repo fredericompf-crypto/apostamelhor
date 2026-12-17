@@ -8,6 +8,9 @@ import { JSON_H, kvGet, kvPut } from '../../lib/cf-shared.js';
 const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71, UEL: 3, UECL: 848, PT2: 95, TP: 96, TL: 97, BL2: 79, SD: 141, SB: 136, FL2: 62, TSL: 203, SPL: 307, BJL: 144, SPF: 179,
   FAC: 45, EFL: 48, CDR: 143, CIT: 137, DFB: 81, CDF: 66, KNV: 90, SCC: 181, BEC: 147, TRC: 206 }; // taças das grandes ligas
 const PT_BOOK = 'Betano';
+// Quando a Betano não tem odds para um jogo (acontece em provas europeias e em ligas menos seguidas), usa a primeira destas casas,
+// com margens parecidas às da Betano. A Pinnacle fica de fora: as odds dela são mais altas e dariam valor a mais.
+const REF_BOOKS = [PT_BOOK, 'Bet365', 'William Hill', 'Unibet', 'Betway', 'Bwin', '888Sport', 'BetVictor', 'Marathonbet', '1xBet'];
 // Mercados mostrados (nome API → grupo de opções que somam 100%)
 const MK = {
   'Match Winner': 'all', 'Double Chance': 'dc', 'Goals Over/Under': 'line', 'Both Teams Score': 'all', 'First Half Winner': 'all',
@@ -32,21 +35,23 @@ const season = (d, lid) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); retur
 
 // Converte as odds de um jogo (todas as casas) no formato compacto do site
 export function compactGame(g, books) {
-  const mk = {};
+  const mk = {}; let ref = null;
   Object.keys(MK).forEach((name) => {
-    const kind = MK[name], sum = {}, cnt = {}; let pt = null;
+    const kind = MK[name], sum = {}, cnt = {}, byBook = {}; let pt = null;
     books.forEach((bk) => {
       const bet = (bk.bets || []).find((b) => b.name === name);
       if (!bet) return;
       const o = {}; (bet.values || []).forEach((v) => { o[String(v.value)] = parseFloat(v.odd); });
-      if (bk.name === PT_BOOK) pt = o;
+      byBook[bk.name] = o;
       const f = fairBook(kind, o);
       Object.entries(f).forEach(([k, p]) => { const w = bk.name === 'Pinnacle' ? 2 : 1; sum[k] = (sum[k] || 0) + p * w; cnt[k] = (cnt[k] || 0) + w; });
     });
+    const refName = REF_BOOKS.find((b) => byBook[b]); pt = refName ? byBook[refName] : null;
+    if (name === 'Match Winner' && refName) ref = refName;
     const rows = Object.keys(sum).filter((k) => cnt[k] >= 2).map((k) => [k, pt && pt[k] > 1 ? pt[k] : null, Math.round((sum[k] / cnt[k]) * 10000) / 10000]);
     if (rows.length) mk[name] = rows;
   });
-  return Object.keys(mk).length ? { ...g, books: books.map((b) => b.name), mk } : null;
+  return Object.keys(mk).length ? { ...g, books: books.map((b) => b.name), ref, mk } : null;
 }
 export { LG, season };
 
