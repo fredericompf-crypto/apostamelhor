@@ -9,6 +9,12 @@ export async function onRequestGet(context) {
   const env = context.env;
   if (!env.API_FOOTBALL_KEY) return noKey();
   const st = (await kvGet(env, 'afodds_state')) || { fx: {}, lg: {}, last: 0 };
+  if (new URL(context.request.url).searchParams.get('diag') === '1') {
+    // Diagnóstico: estado guardado e um teste de escrita na KV
+    let w = 'ok'; try { await (env.DB || env.KV).put('diag_w', String(Date.now())); } catch (e) { w = String(e.message || e); }
+    const today = day(Date.now()), fx = (await kvGet(env, 'afodds_fx_' + today)) || {};
+    return new Response(JSON.stringify({ v: st.v, fx: st.fx, lg: Object.fromEntries(Object.entries(st.lg || {}).filter(([k]) => k.startsWith(today))), fxToday: Object.keys(fx).length, kvWrite: w }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
+  }
   if (st.v !== 4) { st.v = 4; st.fx = {}; st.lg = {}; } // lista de ligas mudou: volta a ler os jogos de cada dia
   // Trava de 20 s na cache (não gasta escritas no KV, que têm limite diário)
   const lockKey = new Request('https://apostamelhor.pt/__odds_lock'), cache = caches.default;
