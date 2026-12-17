@@ -3,8 +3,10 @@
 // Os dados são recolhidos aos poucos por /api/odds-refresh (o plano tem limite de pedidos por minuto) e guardados na KV.
 import { JSON_H, kvGet, kvPut } from '../../lib/cf-shared.js';
 // Código football-data → id da liga na API-Football
-// Ligas com odds: as 10 principais + Liga Europa, Conferência, Liga 2, Taças de Portugal e da Liga, 2.ª divisões grandes, Turquia, Arábia Saudita, Bélgica e Escócia
-const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71, UEL: 3, UECL: 848, PT2: 95, TP: 96, TL: 97, BL2: 79, SD: 141, SB: 136, FL2: 62, TSL: 203, SPL: 307, BJL: 144, SPF: 179 };
+// Ligas com odds: as 10 principais + taças das grandes ligas (FA Cup, Taça da Liga inglesa, Copa del Rey, Coppa Italia, DFB-Pokal, Taça de França, Países Baixos, Escócia, Bélgica, Turquia)
+// Antes: as 10 principais + Liga Europa, Conferência, Liga 2, Taças de Portugal e da Liga, 2.ª divisões grandes, Turquia, Arábia Saudita, Bélgica e Escócia
+const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71, UEL: 3, UECL: 848, PT2: 95, TP: 96, TL: 97, BL2: 79, SD: 141, SB: 136, FL2: 62, TSL: 203, SPL: 307, BJL: 144, SPF: 179,
+  FAC: 45, EFL: 48, CDR: 143, CIT: 137, DFB: 81, CDF: 66, KNV: 90, SCC: 181, BEC: 147, TRC: 206 }; // taças das grandes ligas
 const PT_BOOK = 'Betano';
 // Mercados mostrados (nome API → grupo de opções que somam 100%)
 const MK = {

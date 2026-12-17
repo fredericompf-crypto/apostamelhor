@@ -4,7 +4,7 @@ import { JSON_H, kvGet } from '../../../lib/cf-shared.js';
 import { LG, season } from '../odds-all.js';
 import { leagueResults, buildModel, predict, pickGame } from '../../../lib/valuepicks.js';
 import { cachedJSON } from '../../../lib/af.js';
-const LGNAME = { 94: 'Liga Portugal', 39: 'Premier League', 140: 'LaLiga', 135: 'Serie A', 78: 'Bundesliga', 61: 'Ligue 1', 2: 'Liga dos Campeões', 88: 'Eredivisie', 40: 'Championship', 71: 'Brasileirão', 3: 'Liga Europa', 848: 'Liga Conferência', 95: 'Liga 2', 96: 'Taça de Portugal', 97: 'Taça da Liga', 79: '2. Bundesliga', 141: 'LaLiga 2', 136: 'Serie B', 62: 'Ligue 2', 203: 'Süper Lig', 307: 'Liga Saudita', 144: 'Liga Belga', 179: 'Premiership (Escócia)' };
+const LGNAME = { 94: 'Liga Portugal', 39: 'Premier League', 140: 'LaLiga', 135: 'Serie A', 78: 'Bundesliga', 61: 'Ligue 1', 2: 'Liga dos Campeões', 88: 'Eredivisie', 40: 'Championship', 71: 'Brasileirão', 3: 'Liga Europa', 848: 'Liga Conferência', 95: 'Liga 2', 96: 'Taça de Portugal', 97: 'Taça da Liga', 79: '2. Bundesliga', 141: 'LaLiga 2', 136: 'Serie B', 62: 'Ligue 2', 203: 'Süper Lig', 307: 'Liga Saudita', 144: 'Liga Belga', 179: 'Premiership (Escócia)', 45: 'FA Cup', 48: 'Taça da Liga inglesa', 143: 'Copa del Rey', 137: 'Coppa Italia', 81: 'DFB-Pokal', 66: 'Taça de França', 90: 'Taça dos Países Baixos', 181: 'Taça da Escócia', 147: 'Taça da Bélgica', 206: 'Taça da Turquia' };
 export async function onRequestGet(context) {
   const env = context.env, d = new URL(context.request.url).searchParams.get('d') || '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Response(JSON.stringify({ ok: false, error: 'data inválida' }), { status: 400, headers: JSON_H });
