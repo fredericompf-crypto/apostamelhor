@@ -5,6 +5,7 @@
 // Cada publicação fica marcada no KV, por isso chamar várias vezes nunca repete mensagens.
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
+import { sendTopic } from '../../../lib/fcm.js';
 import { postAll, msgTips, msgResults, msgMonth, channels, langOf, welcomeAll } from '../../../lib/tg.js';
 import { amTips, amResults, amMonth, amSnow, amEscola } from '../../../lib/tg-am.js';
 const SINCE = '2026-12-08';
@@ -39,6 +40,19 @@ export async function onRequestGet(context) {
   // Boas-vindas fixadas (só nos canais que ainda não as têm)
   try { const w = await welcomeAll(env); if (w) { /* publicado */ } } catch (e) {}
   const done = [], now = Date.now(), today = lisbon(now), yest = lisbon(now - 86400e3);
+  // Anúncio único: a Tipora está na Google Play (quem instalou o APK do site deve passar para a versão da loja)
+  if (!(await kvGet(env, 'tp_store_ann'))) {
+    await kvPut(env, 'tp_store_ann', now);
+    const A = {
+      en: ['🎉 <b>Tipora is now on Google Play!</b>\n\nInstalled the app from our website? Uninstall it and install it from Google Play to get automatic updates.\n\nNew here? Get the free app below 👇', 'Tipora is now on Google Play', 'Installed it from our website? Reinstall from Google Play to get updates.'],
+      es: ['🎉 <b>¡Tipora ya está en Google Play!</b>\n\n¿Instalaste la app desde nuestra web? Desinstálala e instálala desde Google Play para recibir actualizaciones automáticas.\n\n¿Eres nuevo? Descarga la app gratis aquí abajo 👇', 'Tipora ya está en Google Play', '¿La instalaste desde la web? Reinstálala desde Google Play para recibir actualizaciones.'],
+      it: ['🎉 <b>Tipora è ora su Google Play!</b>\n\nHai installato l\'app dal nostro sito? Disinstallala e installala da Google Play per ricevere gli aggiornamenti automatici.\n\nSei nuovo? Scarica l\'app gratis qui sotto 👇', 'Tipora è ora su Google Play', 'L\'hai installata dal sito? Reinstallala da Google Play per ricevere gli aggiornamenti.'],
+      de: ['🎉 <b>Tipora ist jetzt bei Google Play!</b>\n\nDu hast die App von unserer Website installiert? Deinstalliere sie und installiere sie über Google Play, um automatische Updates zu bekommen.\n\nNeu hier? Hol dir die Gratis-App unten 👇', 'Tipora ist jetzt bei Google Play', 'Von der Website installiert? Über Google Play neu installieren, um Updates zu bekommen.'],
+      pt: ['🎉 <b>A Tipora já está na Google Play!</b>\n\nInstalaste a app pelo nosso site? Desinstala-a e instala-a pela Google Play para receberes as atualizações automaticamente.\n\nÉs novo? Descarrega a app grátis aqui em baixo 👇', 'A Tipora já está na Google Play', 'Instalaste pelo site? Reinstala pela Google Play para receberes as atualizações.']
+    };
+    try { const n = await postAll(env, (l) => (A[l] || A.en)[0], ''); done.push('loja:tg→' + n); } catch (e) {}
+    for (const l of Object.keys(A)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: A[l][1], body: A[l][2], tag: 'store' }); } catch (e) {} }
+  }
   // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
   const KINDS = [
     { k: '', pre: 'tg_', tips: (l, d, p) => msgTips(l, d, p), res: (l, d, p) => msgResults(l, d, p), month: (l, m, days) => msgMonth(l, m, days) },

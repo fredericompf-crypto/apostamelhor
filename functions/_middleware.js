@@ -1,5 +1,5 @@
 // tiporaapp.com: o site da Tipora, servido pelo mesmo projeto. Os outros domínios seguem o caminho normal.
-import { page, PRIVACY, SUPPORT, installPage, latestApk } from '../lib/tipora-web.js';
+import { page, PRIVACY, SUPPORT, installPage, latestApk, PLAY_URL } from '../lib/tipora-web.js';
 import { landing, LANGS } from '../lib/tipora-landing.js';
 const HOST = 'tiporaapp.com';
 const pickLang = (request, q) => {
@@ -14,9 +14,9 @@ export async function onRequest(context) {
   const p = u.pathname.replace(/\/+$/, '') || '/';
   // O que é partilhado com o apostamelhor.pt (APIs das apostas, downloads, letras) segue como está
   if (/^\/(api|downloads|tp-fonts)\//.test(u.pathname)) return context.next();
-  if (p === '/') return landing(pickLang(request, u.searchParams.get('lang')), env.TIPORA_PLAY_URL || '');
+  if (p === '/') return landing(pickLang(request, u.searchParams.get('lang')), env.TIPORA_PLAY_URL || PLAY_URL);
   if (p === '/app') {
-    if (env.TIPORA_PLAY_URL) return Response.redirect(env.TIPORA_PLAY_URL, 302);
+    if (u.searchParams.get('apk') !== '1') return Response.redirect(env.TIPORA_PLAY_URL || PLAY_URL, 302); // ?apk=1 continua a dar o APK
     const apk = '/downloads/' + (await latestApk(env));
     if (u.searchParams.get('direct') === '1') return new Response(null, { status: 302, headers: { Location: apk, 'Cache-Control': 'no-store' } });
     return installPage(request, apk, u.searchParams.get('lang'), HOST);
