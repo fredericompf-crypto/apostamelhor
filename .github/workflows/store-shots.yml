@@ -1,0 +1,17 @@
+# Tira capturas de ecrã da app apostamelhor para a Google Play e guarda-as em downloads/store/.
+name: Capturas para a loja
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python .github/scripts/store_shots.py downloads/store
+      - run: |
+          git config user.name "Frederico Pais"; git config user.email "afiliados@apostamelhor.pt"
+          git add downloads/store/am-shot*.png
+          git commit -m "Capturas da app apostamelhor para a Google Play [skip actions]" || echo "sem alterações"
+          git pull --rebase && git push
