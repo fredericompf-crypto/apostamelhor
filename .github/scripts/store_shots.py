@@ -9,8 +9,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 432, 'height': 768}, device_scale_factor=2.5, is_mobile=True, has_touch=True, locale='pt-PT', timezone_id='Europe/Lisbon',
                         user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36')
     pg = ctx.new_page()
-    pg.goto(URL, wait_until='networkidle', timeout=60000)
-    time.sleep(4)
+    pg.goto(URL, wait_until='load', timeout=60000)
+    time.sleep(8)
     for t in ['Recusar']:
         try: pg.get_by_role('button', name=t).first.click(timeout=2000)
         except Exception: pass
