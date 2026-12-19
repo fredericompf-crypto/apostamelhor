@@ -160,6 +160,17 @@ html.dark .hero{background:#070C17}
 .h2h:first-of-type{border-top:0}
 .tgc{display:flex;align-items:center;gap:12px;background:#229ED9;color:#fff;border-radius:18px;padding:14px 16px;margin:0 0 14px;text-decoration:none}
 .tgc b{display:block;font-size:16px;line-height:1.25}.tgc span.s{font-size:13.5px;line-height:1.35;opacity:.92;display:block;margin-top:2px}.tgc .bt{font-weight:800;font-size:14px;background:#fff;color:#229ED9;border-radius:99px;padding:8px 14px;white-space:nowrap}
+.an{background:var(--card,#fff);border-radius:16px;padding:14px;margin:0 0 12px;border:1px solid var(--line,#E3E8EF)}
+html.dark .an{background:#16213A;border-color:#24324F}
+.an h3{margin:0 0 10px;font-size:14px;font-weight:700;opacity:.8}
+.an .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line,#E3E8EF);font-size:14px;gap:8px}
+html.dark .an .row{border-color:#24324F}
+.an .row:first-of-type{border-top:0}
+.an .row b{font-weight:700}.an .sub{opacity:.65;font-size:12px}
+.an .pos{color:#14A35B}.an .neg{color:#E5484D}
+.form20{display:flex;gap:5px;flex-wrap:wrap}.form20 i{width:13px;height:13px;border-radius:50%;display:inline-block}.form20 i.W{background:#14A35B}.form20 i.L{background:#E5484D}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hl div{background:rgba(127,140,160,.1);border-radius:12px;padding:10px}.hl b{display:block;font-size:20px}.hl span{font-size:12px;opacity:.7}
+.calib{height:10px;border-radius:6px;background:rgba(127,140,160,.18);position:relative;margin:6px 0 4px}.calib i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
 </style>
 </head>
 <body>
@@ -236,7 +247,7 @@ function spark(days){
 }
 function get(u){return fetch(API+u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function load(){S.err=false;var b=document.getElementById('refresh');b.classList.add('spin');var d=lisbon(Date.now());
-  crestAsked[d]=0;getCrests(d);return Promise.all([get('/api/tips/day?d='+d).then(function(x){S.day=x}),get('/api/tips/history').then(function(x){S.hist=x}),get('/api/snow').then(function(x){S.snow=x}),get('/api/tips/live?d='+d).then(function(x){S.live=(x&&x.live)||{}}).catch(function(){})])
+  crestAsked[d]=0;getCrests(d);return Promise.all([get('/api/tips/day?d='+d).then(function(x){S.day=x}),get('/api/tips/history').then(function(x){S.hist=x}),get('/api/tips/analytics').then(function(x){S.an=x}).catch(function(){}),get('/api/snow').then(function(x){S.snow=x}),get('/api/tips/live?d='+d).then(function(x){S.live=(x&&x.live)||{}}).catch(function(){})])
   .catch(function(){S.err=true}).then(function(){S.loading=false;b.classList.remove('spin');render()})}
 function skel(n){var s='';for(var i=0;i<n;i++)s+='<div class="sk"></div>';return s}
 function errBox(){return '<div class="empty"><b>'+t('err')+'</b>'+t('errSub')+'</div>'}
@@ -264,10 +275,38 @@ function vSnow(){
   h+='<p class="note">'+t('snowHow')+'</p>';
   var past=(s.hist||[]).filter(function(x){return x.res&&x.res!=='V'});if(past.length)h+='<h2>'+t('past')+'</h2>'+list(past);
   return h}
+
+var AN_T={
+en:{an:'Stats',mBars:'Profit by month',form:'Last 20 tips',mk:'By market',lgTop:'Best leagues',lgBot:'Worst leagues',bands:'By odds range',hl:'Highlights',maxOdd:'Biggest odds won',bestDay:'Best day',bestStreak:'Best winning run',curStreak:'Current run',wins:'wins',losses:'losses',calib:'Predicted vs real',calibTxt:'We predicted {p}% on average, we hit {a}%',few:'Based on {n} settled tips: early numbers, they will settle with time.',mkN:{win:'Match winner',draw:'Draw',dc:'Double chance',goals:'Over/Under goals',btts:'Both teams to score',other:'Other'}},
+es:{an:'Estadísticas',mBars:'Beneficio por mes',form:'Últimos 20 pronósticos',mk:'Por mercado',lgTop:'Mejores ligas',lgBot:'Peores ligas',bands:'Por tramo de cuota',hl:'Destacados',maxOdd:'Mayor cuota ganada',bestDay:'Mejor día',bestStreak:'Mejor racha',curStreak:'Racha actual',wins:'aciertos',losses:'fallos',calib:'Previsto vs real',calibTxt:'Previmos un {p}% de media, acertamos un {a}%',few:'Con {n} pronósticos resueltos: números iniciales, se estabilizarán con el tiempo.',mkN:{win:'Ganador',draw:'Empate',dc:'Doble oportunidad',goals:'Más/Menos goles',btts:'Ambos marcan',other:'Otros'}},
+it:{an:'Statistiche',mBars:'Profitto per mese',form:'Ultimi 20 pronostici',mk:'Per mercato',lgTop:'Campionati migliori',lgBot:'Campionati peggiori',bands:'Per fascia di quota',hl:'In evidenza',maxOdd:'Quota più alta vinta',bestDay:'Giorno migliore',bestStreak:'Serie migliore',curStreak:'Serie attuale',wins:'vinte',losses:'perse',calib:'Previsto vs reale',calibTxt:'Abbiamo previsto in media il {p}%, abbiamo centrato il {a}%',few:'Su {n} pronostici chiusi: numeri iniziali, si stabilizzeranno col tempo.',mkN:{win:'Esito finale',draw:'Pareggio',dc:'Doppia chance',goals:'Over/Under',btts:'Goal/No goal',other:'Altro'}},
+de:{an:'Statistik',mBars:'Gewinn pro Monat',form:'Letzte 20 Tipps',mk:'Nach Markt',lgTop:'Beste Ligen',lgBot:'Schwächste Ligen',bands:'Nach Quotenbereich',hl:'Highlights',maxOdd:'Höchste gewonnene Quote',bestDay:'Bester Tag',bestStreak:'Beste Serie',curStreak:'Aktuelle Serie',wins:'Treffer',losses:'Niederlagen',calib:'Prognose vs. Ergebnis',calibTxt:'Prognostiziert im Schnitt {p}%, getroffen {a}%',few:'Basierend auf {n} abgerechneten Tipps: frühe Zahlen, sie stabilisieren sich mit der Zeit.',mkN:{win:'Siegwette',draw:'Unentschieden',dc:'Doppelte Chance',goals:'Über/Unter Tore',btts:'Beide treffen',other:'Andere'}},
+pt:{an:'Estatísticas',mBars:'Lucro por mês',form:'Últimas 20 apostas',mk:'Por mercado',lgTop:'Melhores ligas',lgBot:'Piores ligas',bands:'Por faixa de odd',hl:'Destaques',maxOdd:'Maior odd ganha',bestDay:'Melhor dia',bestStreak:'Melhor série',curStreak:'Série atual',wins:'vitórias',losses:'derrotas',calib:'Previsto vs real',calibTxt:'Previmos {p}% em média, acertámos {a}%',few:'Com base em {n} apostas acertadas: números iniciais, vão estabilizar com o tempo.',mkN:{win:'Vencedor',draw:'Empate',dc:'Dupla hipótese',goals:'Mais/Menos golos',btts:'Ambas marcam',other:'Outros'}}};
+function at(k,v){var x=(AN_T[lang]||AN_T.en)[k];if(v)Object.keys(v).forEach(function(n){x=x.replace('{'+n+'}',v[n])});return x}
+function anRow(name,a){return '<div class="row"><span>'+esc(name)+'<br><span class="sub">'+a.w+'–'+a.l+' · '+num(a.hit,0)+'%</span></span><b class="'+(a.profit>=0?'pos':'neg')+'">'+signed(a.profit)+'<span class="sub"> · '+(a.roi>=0?'+':'−')+num(Math.abs(a.roi),1)+'%</span></b></div>'}
+function monthBars(ms){if(!ms||!ms.length)return '';var W=320,H=110,mx=Math.max.apply(0,ms.map(function(m){return Math.abs(m.profit)}).concat([1])),bw=Math.min(48,(W-20)/ms.length-10),z=H/2;
+  return '<svg viewBox="0 0 '+W+' '+(H+20)+'" style="width:100%;height:auto"><line x1="0" x2="'+W+'" y1="'+z+'" y2="'+z+'" stroke="rgba(127,140,160,.4)" stroke-dasharray="3 4"/>'+ms.map(function(m,i){var x=10+i*((W-20)/ms.length)+((W-20)/ms.length-bw)/2,h=Math.abs(m.profit)/mx*(z-20),y=m.profit>=0?z-h:z,nm=new Date(m.m+'-15T12:00:00Z').toLocaleDateString(LOC[lang],{month:'short'});
+    return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,h).toFixed(1)+'" rx="4" fill="'+(m.profit>=0?'#14A35B':'#E5484D')+'"/><text x="'+(x+bw/2).toFixed(1)+'" y="'+(m.profit>=0?y-4:y+h+12).toFixed(1)+'" font-size="11" text-anchor="middle" fill="currentColor">'+signed(m.profit)+'</text><text x="'+(x+bw/2).toFixed(1)+'" y="'+(H+16)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">'+nm+'</text>'}).join('')+'</svg>'}
+function vStats(){var A=S.an;if(!A||!A.ok||!A.total||!A.total.n)return '';var T=A.total,h='<h2>'+at('an')+'</h2>';
+  if(T.n<100)h+='<p class="note">'+at('few',{n:T.n})+'</p>';
+  var hl=A.highlights||{},cs=hl.currentStreak||{};
+  h+='<div class="an"><h3>'+at('hl')+'</h3><div class="hl">'+
+    (hl.maxOdd?'<div><b>'+num(hl.maxOdd.odd,2)+'</b><span>'+at('maxOdd')+'<br>'+esc(hl.maxOdd.game||'')+'</span></div>':'')+
+    (hl.bestDay?'<div><b class="pos">'+signed(hl.bestDay.profit)+'</b><span>'+at('bestDay')+'<br>'+dayName(hl.bestDay.d,true)+'</span></div>':'')+
+    '<div><b>'+(hl.bestStreak||0)+'</b><span>'+at('bestStreak')+' ('+at('wins')+')</span></div>'+
+    '<div><b class="'+(cs.type==='W'?'pos':'neg')+'">'+(cs.n||0)+'</b><span>'+at('curStreak')+' ('+(cs.type==='W'?at('wins'):at('losses'))+')</span></div></div></div>';
+  if(A.last20&&A.last20.length)h+='<div class="an"><h3>'+at('form')+'</h3><div class="form20">'+A.last20.map(function(p){return '<i class="'+p.res+'" title="'+esc((p.game||'')+' · '+(p.odd||''))+'"></i>'}).join('')+'</div></div>';
+  if(A.months&&A.months.length)h+='<div class="an"><h3>'+at('mBars')+'</h3>'+monthBars(A.months)+'</div>';
+  var C=A.calibration;if(C&&C.n){h+='<div class="an"><h3>'+at('calib')+'</h3><div class="sub" style="font-size:13px;opacity:.85">'+at('calibTxt',{p:num(C.predicted,0),a:num(C.actual,0)})+'</div><div class="calib"><i style="width:'+Math.min(100,C.predicted)+'%;background:rgba(127,140,160,.55)"></i></div><div class="calib"><i style="width:'+Math.min(100,C.actual)+'%;background:#14A35B"></i></div></div>'}
+  if(A.markets&&A.markets.length)h+='<div class="an"><h3>'+at('mk')+'</h3>'+A.markets.map(function(m){return anRow(((AN_T[lang]||AN_T.en).mkN[m.k])||m.k,m)}).join('')+'</div>';
+  if(A.bands&&A.bands.length)h+='<div class="an"><h3>'+at('bands')+'</h3>'+A.bands.map(function(b){return anRow(b.b.replace(/\./g,LOC[lang]==='en-GB'?'.':','),b)}).join('')+'</div>';
+  if(A.leaguesTop&&A.leaguesTop.length)h+='<div class="an"><h3>'+at('lgTop')+'</h3>'+A.leaguesTop.map(function(l){return anRow(l.lg,l)}).join('')+'</div>';
+  if(A.leaguesBottom&&A.leaguesBottom.length)h+='<div class="an"><h3>'+at('lgBot')+'</h3>'+A.leaguesBottom.map(function(l){return anRow(l.lg,l)}).join('')+'</div>';
+  return h}
 function vRecord(){
   if(S.loading)return skel(5);var H=S.hist;if(!H)return errBox();var days=H.days||[],n=H.w+H.l;
   var h='<section class="board"><div class="when">'+(days.length?t('sinceStart',{d:dayName(days[days.length-1].d,true)}):'')+'</div><div class="pl">'+signed(H.profit)+'<small>'+t('u')+'</small></div><div class="when">'+t('bank0',{v:num(BANK0+H.profit,1)})+'</div>'+spark(days)+
-    '<div class="score"><div><b>'+(n?Math.round(H.w/n*100):0)+'%</b><span>'+t('winRate')+'</span></div><div><b>'+n+'</b><span>'+t('tips')+'</span></div><div><b>'+(H.staked?(H.profit>=0?'+':'−')+num(Math.abs(H.profit/BANK0*100),1)+'%':'—')+'</b><span>'+t('roi')+'</span></div></div></section><p class="note">'+t('recNote')+' '+t('stake')+'. '+t('bankNote')+'.</p>';
+    '<div class="score"><div><b>'+(n?Math.round(H.w/n*100):0)+'%</b><span>'+t('winRate')+'</span></div><div><b>'+n+'</b><span>'+t('tips')+'</span></div><div><b>'+(H.staked?(H.profit>=0?'+':'−')+num(Math.abs(H.profit/BANK0*100),1)+'%':'—')+'</b><span>'+t('roi')+'</span></div></div></section><p class="note">'+t('recNote')+' '+t('stake')+'. '+t('bankNote')+'.</p>'+vStats();
   // Por mês: lucro de cada mês; o mês que já acabou fica «fechado»
   var months={},mk=lisbon(Date.now()).slice(0,7);days.forEach(function(dd){var k=dd.d.slice(0,7),s=sum(dd.picks);var m=months[k]||(months[k]={w:0,l:0,profit:0,st:0});m.w+=s.w;m.l+=s.l;m.profit+=s.profit;m.st+=s.st});
   h+='<h2>'+t('byDay')+'</h2>';
@@ -281,7 +320,7 @@ function vRecord(){
 function vSettings(){
   return '<h2>'+t('lang')+'</h2><div class="group">'+LANGS.map(function(l){return '<button class="opt'+(l[0]===lang?' on':'')+'" data-lang="'+l[0]+'">'+l[1]+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
     (typeof FM!=='undefined'&&FM?'<h2>'+t('notifs')+'</h2><div class="group"><button class="opt'+(store('tp_notif')!=='0'?' on':'')+'" data-notif="1"><span>'+t('notif')+'<br><small style="color:var(--ink2);font-size:13.5px;font-weight:400">'+t('notifSub')+'</small></span><span class="tick">✓</span></button></div>':'')+tgCard()+'<h2>'+t('tgAll')+'</h2><div class="group">'+[['en','🇬🇧 English'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['de','🇩🇪 Deutsch'],['pt','🇵🇹 Português']].map(function(c){return '<a class="opt" data-ext="1" href="https://t.me/'+TGC[c[0]]+'" style="text-decoration:none;color:inherit;display:flex;align-items:center;width:100%"><span>'+c[1]+' <span style="color:var(--ink2);font-weight:400;margin-left:6px">@'+TGC[c[0]]+'</span></span><span style="color:#229ED9;font-weight:700;margin-left:auto">↗</span></a>'}).join('')+'</div>'+'<h2>'+t('oddF')+'</h2><div class="group">'+[['dec','oDec','2.50'],['frac','oFrac','6/4'],['us','oUS','+150']].map(function(k){return '<button class="opt'+(k[0]===oddFmt()?' on':'')+'" data-oddf="'+k[0]+'">'+t(k[1])+' <span style="color:var(--ink2);font-weight:400;margin-left:6px">'+k[2]+'</span><span class="tick">✓</span></button>'}).join('')+'</div>'+'<h2>'+t('theme')+'</h2><div class="group">'+['light','dark','auto'].map(function(k){return '<button class="opt'+(k===theme?' on':'')+'" data-theme="'+k+'">'+t(k)+'<span class="tick">✓</span></button>'}).join('')+'</div>'+
-    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="https://tiporaapp.com/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="https://tiporaapp.com/support" data-ext="1">'+t('contact')+'</a> &nbsp; <a href="https://tiporaapp.com/responsible-gambling" data-ext="1">Responsible gambling</a> &nbsp; <a href="https://tiporaapp.com/terms" data-ext="1">Terms</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.15</p>'}
+    '<h2>'+t('about')+'</h2><div class="prose"><p style="margin-top:0">'+t('disc')+'</p><p>'+t('help')+'</p><p style="margin-bottom:0"><a href="https://tiporaapp.com/privacy" data-ext="1">'+t('privacy')+'</a> &nbsp; <a href="https://tiporaapp.com/support" data-ext="1">'+t('contact')+'</a> &nbsp; <a href="https://tiporaapp.com/responsible-gambling" data-ext="1">Responsible gambling</a> &nbsp; <a href="https://tiporaapp.com/terms" data-ext="1">Terms</a></p></div><p class="note" style="text-align:center;margin-top:14px">Tipora 1.16</p>'}
 function gate(){var g=document.getElementById('gate');if(store('tp_adult')==='1'){g.innerHTML='';return}
   g.innerHTML='<div class="gate" role="dialog" aria-modal="true"><img class="logo" src="icon.png" alt="Tipora"><h1>'+esc(t('gateTitle'))+'</h1><p>'+esc(t('gateText'))+'</p><div class="langs">'+LANGS.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(l[0]===lang?'on':'')+'">'+l[1]+'</button>'}).join('')+'</div><button class="go" data-adult="1">'+esc(t('gateGo'))+'</button><small>'+esc(t('gateNote'))+'</small></div>'}
 var PK={},SH=null,shTimer=null;
