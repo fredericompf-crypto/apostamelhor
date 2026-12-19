@@ -1,5 +1,5 @@
 // tiporaapp.com: o site da Tipora, servido pelo mesmo projeto. Os outros domínios seguem o caminho normal.
-import { page, PRIVACY, SUPPORT, installPage, latestApk, PLAY_URL } from '../lib/tipora-web.js';
+import { page, PRIVACY, SUPPORT, TERMS, RG, installPage, latestApk, PLAY_URL } from '../lib/tipora-web.js';
 import { landing, LANGS } from '../lib/tipora-landing.js';
 const HOST = 'tiporaapp.com';
 const pickLang = (request, q) => {
@@ -22,9 +22,11 @@ export async function onRequest(context) {
     return installPage(request, apk, u.searchParams.get('lang'), HOST);
   }
   if (p === '/privacy') return page('Privacy policy', PRIVACY.replace(/afiliados@apostamelhor\.pt/g, 'support@tiporaapp.com'), '/');
+  if (p === '/terms') return page('Terms of use', TERMS, '/');
+  if (p === '/responsible-gambling') return page('Responsible gambling', RG, '/');
   if (p === '/support') return page('Support', SUPPORT.replace(/afiliados@apostamelhor\.pt/g, 'support@tiporaapp.com'), '/');
   if (p === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: https://' + HOST + '/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain' } });
-  if (p === '/sitemap.xml') return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/', ...LANGS.filter((l) => l !== 'en').map((l) => '/?lang=' + l), '/app', '/privacy', '/support'].map((x) => '<url><loc>https://' + HOST + x.replace('&', '&amp;') + '</loc></url>').join('') + '</urlset>', { headers: { 'Content-Type': 'application/xml' } });
+  if (p === '/sitemap.xml') return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['/', ...LANGS.filter((l) => l !== 'en').map((l) => '/?lang=' + l), '/app', '/privacy', '/support', '/terms', '/responsible-gambling'].map((x) => '<url><loc>https://' + HOST + x.replace('&', '&amp;') + '</loc></url>').join('') + '</urlset>', { headers: { 'Content-Type': 'application/xml' } });
   if (p === '/favicon.ico') return Response.redirect('https://' + HOST + '/downloads/store/icon.png', 301);
   // Tudo o resto do apostamelhor.pt não existe neste domínio
   return Response.redirect('https://' + HOST + '/', 302);
