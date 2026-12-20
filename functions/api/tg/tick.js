@@ -53,6 +53,20 @@ export async function onRequestGet(context) {
     try { const n = await postAll(env, (l) => (A[l] || A.en)[0], ''); done.push('loja:tg→' + n); } catch (e) {}
     for (const l of Object.keys(A)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: A[l][1], body: A[l][2], tag: 'store' }); } catch (e) {} }
   }
+  // Lembrete único de 20 dez (pedido pelo Ola): jogos desta tarde, só na app (tópicos por língua)
+  if (today === '2026-12-20' && !(await kvGet(env, 'tp_remind_20d'))) {
+    await kvPut(env, 'tp_remind_20d', now);
+    const R = {
+      en: ['⚽ 11 tips still to kick off today', 'Arsenal v Man Utd, Freiburg v Stuttgart and more. First one already won ✅'],
+      es: ['⚽ Quedan 11 pronósticos por jugar hoy', 'Arsenal–Man Utd, Friburgo–Stuttgart y más. El primero ya ganó ✅'],
+      it: ['⚽ Ancora 11 pronostici da giocare oggi', 'Arsenal–Man Utd, Friburgo–Stoccarda e altri. Il primo ha già vinto ✅'],
+      de: ['⚽ Heute noch 11 Tipps offen', 'Arsenal–Man Utd, Freiburg–Stuttgart und mehr. Der erste hat schon gewonnen ✅'],
+      pt: ['⚽ Ainda faltam 11 dicas hoje', 'Arsenal–Man Utd, Santa Clara–Vitória e mais. A primeira já ganhou ✅']
+    };
+    let ok = 0;
+    for (const l of Object.keys(R)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: R[l][0], body: R[l][1], tag: 'tips-remind' }); ok++; } catch (e) {} }
+    done.push('lembrete:' + ok);
+  }
   // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
   const KINDS = [
     { k: '', pre: 'tg_', tips: (l, d, p) => msgTips(l, d, p), res: (l, d, p) => msgResults(l, d, p), month: (l, m, days) => msgMonth(l, m, days) },
