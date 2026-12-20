@@ -1,7 +1,8 @@
 // /api/tg/tick — chamado de 5 em 5 minutos. Publica nos canais de Telegram da Tipora:
 //  1) as apostas do dia, quando há pelo menos 8 ou já passa das 10h de Lisboa (e depois as que forem acrescentadas);
 //  2) os resultados do dia, quando todas as apostas estão acertadas;
-//  3) no dia 1 de cada mês (a partir das 9h), o lucro do mês que fechou.
+//  3) no dia 1 de cada mês (a partir das 9h), o lucro do mês que fechou;
+//  4) aos domingos (a partir das 17h), notificação na app Tipora com o sábado e o mês até ontem.
 // Cada publicação fica marcada no KV, por isso chamar várias vezes nunca repete mensagens.
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
@@ -53,19 +54,33 @@ export async function onRequestGet(context) {
     try { const n = await postAll(env, (l) => (A[l] || A.en)[0], ''); done.push('loja:tg→' + n); } catch (e) {}
     for (const l of Object.keys(A)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: A[l][1], body: A[l][2], tag: 'store' }); } catch (e) {} }
   }
-  // Lembrete único de 20 dez (pedido pelo Ola): jogos desta tarde, só na app (tópicos por língua)
-  if (today === '2026-12-20' && !(await kvGet(env, 'tp_remind_20d'))) {
-    await kvPut(env, 'tp_remind_20d', now);
-    const R = {
-      en: ['⚽ 11 tips still to kick off today', 'Arsenal v Man Utd, Freiburg v Stuttgart and more. First one already won ✅'],
-      es: ['⚽ Quedan 11 pronósticos por jugar hoy', 'Arsenal–Man Utd, Friburgo–Stuttgart y más. El primero ya ganó ✅'],
-      it: ['⚽ Ancora 11 pronostici da giocare oggi', 'Arsenal–Man Utd, Friburgo–Stoccarda e altri. Il primo ha già vinto ✅'],
-      de: ['⚽ Heute noch 11 Tipps offen', 'Arsenal–Man Utd, Freiburg–Stuttgart und mehr. Der erste hat schon gewonnen ✅'],
-      pt: ['⚽ Ainda faltam 11 dicas hoje', 'Arsenal–Man Utd, Santa Clara–Vitória e mais. A primeira já ganhou ✅']
-    };
-    let ok = 0;
-    for (const l of Object.keys(R)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: R[l][0], body: R[l][1], tag: 'tips-remind' }); ok++; } catch (e) {} }
-    done.push('lembrete:' + ok);
+  // Todos os domingos, a partir das 17h de Lisboa (pedido pelo Ola): notificação na app Tipora com o sábado e o mês até ontem
+  const wd = new Date().toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Europe/Lisbon' });
+  if (wd === 'Sun' && hourLx() >= 17 && !(await kvGet(env, 'tp_sunday_' + today))) {
+    try {
+      const sum = (picks) => { let n = 0, w = 0, pr = 0; for (const p of picks || []) { if (p.res !== 'W' && p.res !== 'L') continue; n++; if (p.res === 'W') { w++; pr += 10 * p.odd - 10; } else pr -= 10; } return { n, w, pr: Math.round(pr * 10) / 10 }; };
+      let yd = await kvGet(env, 'tips_' + yest); if (yd && yd.picks) yd = await settleDay(context, yest, yd);
+      const Y = sum(yd && yd.picks), mo = yest.slice(0, 7);
+      const idx = ((await kvGet(env, 'tips_index')) || []).filter((d) => d >= SINCE && d.slice(0, 7) === mo && d <= yest);
+      let M = { n: 0, w: 0, pr: 0 };
+      for (const d of idx) { const dd = d === yest ? yd : await kvGet(env, 'tips_' + d); const r = sum(dd && dd.picks); M = { n: M.n + r.n, w: M.w + r.w, pr: M.pr + r.pr }; }
+      M.pr = Math.round(M.pr * 10) / 10; const roi = M.n ? Math.round(M.pr / (10 * M.n) * 1000) / 10 : 0;
+      if (Y.n || M.n) {
+        const sg = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace(/\.0$/, '') + 'u';
+        const mn = (l) => new Date(yest + 'T12:00:00Z').toLocaleDateString(l === 'en' ? 'en-GB' : l, { month: 'long' });
+        const ok = (x) => (x > 0 ? ' ✅' : '');
+        const T = {
+          en: ['Saturday: ' + sg(Y.pr) + ok(Y.pr), Y.w + ' of ' + Y.n + ' tips won. ' + mn('en') + ' so far: ' + sg(M.pr) + ', ROI ' + (roi >= 0 ? '+' : '') + roi + '% from ' + M.n + ' tips.'],
+          es: ['Sábado: ' + sg(Y.pr) + ok(Y.pr), Y.w + ' de ' + Y.n + ' pronósticos acertados. En ' + mn('es') + ': ' + sg(M.pr) + ', ROI ' + (roi >= 0 ? '+' : '') + roi + '% en ' + M.n + ' pronósticos.'],
+          it: ['Sabato: ' + sg(Y.pr) + ok(Y.pr), Y.w + ' su ' + Y.n + ' pronostici vinti. A ' + mn('it') + ': ' + sg(M.pr) + ', ROI ' + (roi >= 0 ? '+' : '') + roi + '% su ' + M.n + ' pronostici.'],
+          de: ['Samstag: ' + sg(Y.pr) + ok(Y.pr), Y.w + ' von ' + Y.n + ' Tipps gewonnen. Im ' + mn('de') + ' bisher: ' + sg(M.pr) + ', ROI ' + (roi >= 0 ? '+' : '') + roi + '% aus ' + M.n + ' Tipps.'],
+          pt: ['Sábado: ' + sg(Y.pr) + ok(Y.pr), Y.w + ' de ' + Y.n + ' dicas ganhas. Em ' + mn('pt') + ': ' + sg(M.pr) + ', ROI ' + (roi >= 0 ? '+' : '') + roi + '% em ' + M.n + ' dicas.']
+        };
+        await kvPut(env, 'tp_sunday_' + today, now);
+        let ok2 = 0; for (const l of Object.keys(T)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: T[l][0], body: T[l][1], tag: 'tips-week' }); ok2++; } catch (e) {} }
+        done.push('domingo:' + ok2 + ' ' + JSON.stringify({ Y, M, roi }));
+      }
+    } catch (e) { done.push('domingo:erro ' + e.message); }
   }
   // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
   const KINDS = [
