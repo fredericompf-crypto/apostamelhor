@@ -7,7 +7,7 @@
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
 import { sendTopic } from '../../../lib/fcm.js';
-import { postAll, msgTips, msgResults, msgMonth, channels, langOf, welcomeAll } from '../../../lib/tg.js';
+import { postAll, postVideo, msgTips, msgResults, msgMonth, channels, langOf, welcomeAll } from '../../../lib/tg.js';
 import { amTips, amResults, amMonth, amSnow, amEscola } from '../../../lib/tg-am.js';
 const SINCE = '2026-12-08';
 const lisbon = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
@@ -53,6 +53,11 @@ export async function onRequestGet(context) {
     };
     try { const n = await postAll(env, (l) => (A[l] || A.en)[0], ''); done.push('loja:tg→' + n); } catch (e) {}
     for (const l of Object.keys(A)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: A[l][1], body: A[l][2], tag: 'store' }); } catch (e) {} }
+  }
+  // Vídeo único (pedido pelo Ola, 22 dez): bola de neve completa, no canal Tipora em inglês
+  if (!(await kvGet(env, 'tg_vid_snow_2212'))) {
+    await kvPut(env, 'tg_vid_snow_2212', now);
+    try { const n = await postVideo(env, 'en', 'https://apostamelhor.pt/downloads/store/tipora-snowball-2026-12-21.mp4', "❄️ Snowball banked: 10 units → 168.1 units in 5 days ✅\n\n4 wins in a row, every return rolled into the next bet:\n1️⃣ Panathinaikos v Brighton, Under 2.5 @2.05 → 20.5u\n2️⃣ Konyaspor v Eyüpspor, Under 2.5 @2.05 → 42.03u\n3️⃣ Freiburg v Stuttgart, Freiburg win @2.00 → 84.05u\n4️⃣ Trabzonspor v Kocaelispor, BTTS: no @2.00 → 168.1u\n\nThe next snowball has already started. Follow it free in the Tipora app 📲\nhttps://play.google.com/store/apps/details?id=app.tipora.tips\n\n18+ | Tips are opinions, not guarantees. Past results do not guarantee future results. BeGambleAware.org"); done.push('video-snow:' + n); } catch (e) { done.push('video-snow:erro ' + e.message); }
   }
   // Todos os domingos, a partir das 17h de Lisboa (pedido pelo Ola): notificação na app Tipora com o sábado e o mês até ontem
   const wd = new Date().toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Europe/Lisbon' });
