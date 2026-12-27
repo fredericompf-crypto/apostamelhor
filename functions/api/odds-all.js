@@ -6,7 +6,8 @@ import { JSON_H, kvGet, kvPut } from '../../lib/cf-shared.js';
 // Ligas com odds: as 10 principais + taças das grandes ligas (FA Cup, Taça da Liga inglesa, Copa del Rey, Coppa Italia, DFB-Pokal, Taça de França, Países Baixos, Escócia, Bélgica, Turquia)
 // Antes: as 10 principais + Liga Europa, Conferência, Liga 2, Taças de Portugal e da Liga, 2.ª divisões grandes, Turquia, Arábia Saudita, Bélgica e Escócia
 const LG = { PPL: 94, PL: 39, PD: 140, SA: 135, BL1: 78, FL1: 61, CL: 2, DED: 88, ELC: 40, BSA: 71, UEL: 3, UECL: 848, PT2: 95, TP: 96, TL: 97, BL2: 79, SD: 141, SB: 136, FL2: 62, TSL: 203, SPL: 307, BJL: 144, SPF: 179,
-  FAC: 45, EFL: 48, CDR: 143, CIT: 137, DFB: 81, CDF: 66, KNV: 90, SCC: 181, BEC: 147, TRC: 206 }; // taças das grandes ligas
+  FAC: 45, EFL: 48, CDR: 143, CIT: 137, DFB: 81, CDF: 66, KNV: 90, SCC: 181, BEC: 147, TRC: 206,
+  EL1: 41, EL2: 42, SCH: 180, GSL: 197, CYP: 318, ISR: 383, ALG: 188, QSL: 305, UAE: 301, EGY: 233, MAR: 200 }; // ligas que jogam no Natal/inverno (pedido do Ola, 27 dez) // taças das grandes ligas
 const PT_BOOK = 'Betano';
 // Quando a Betano não tem odds para um jogo (acontece em provas europeias e em ligas menos seguidas), usa a primeira destas casas,
 // com margens parecidas às da Betano. A Pinnacle fica de fora: as odds dela são mais altas e dariam valor a mais.
