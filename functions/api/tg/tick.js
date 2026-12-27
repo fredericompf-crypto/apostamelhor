@@ -87,6 +87,28 @@ export async function onRequestGet(context) {
       }
     } catch (e) { done.push('domingo:erro ' + e.message); }
   }
+  // Notificação única (pedido pelo Ola, 27 dez à noite): resultados de hoje, para trazer de volta quem não abriu
+  if (today === '2026-12-27' && !(await kvGet(env, 'tp_remind_27d'))) {
+    try {
+      let td = await kvGet(env, 'tips_' + today); if (td && td.picks) td = await settleDay(context, today, td);
+      let n = 0, w = 0, pr = 0, open = 0;
+      for (const p of (td && td.picks) || []) { if (p.res === 'W') { n++; w++; pr += 10 * p.odd - 10; } else if (p.res === 'L') { n++; pr -= 10; } else if (p.res !== 'V') open++; }
+      pr = Math.round(pr * 10) / 10;
+      await kvPut(env, 'tp_remind_27d', now);
+      if (n) {
+        const sg = (pr >= 0 ? '+' : '−') + Math.abs(pr).toFixed(1).replace(/\.0$/, '') + 'u' + (pr > 0 ? ' ✅' : '');
+        const T = {
+          en: ['Sunday: ' + sg, w + ' of ' + n + ' tips won today' + (open ? ', ' + open + ' still playing' : '') + '. Tap to see every result.'],
+          es: ['Domingo: ' + sg, w + ' de ' + n + ' pronósticos acertados hoy' + (open ? ', ' + open + ' aún en juego' : '') + '. Toca para ver todos los resultados.'],
+          it: ['Domenica: ' + sg, w + ' su ' + n + ' pronostici vinti oggi' + (open ? ', ' + open + ' ancora in corso' : '') + '. Tocca per vedere tutti i risultati.'],
+          de: ['Sonntag: ' + sg, w + ' von ' + n + ' Tipps heute gewonnen' + (open ? ', ' + open + ' laufen noch' : '') + '. Tippe, um alle Ergebnisse zu sehen.'],
+          pt: ['Domingo: ' + sg, w + ' de ' + n + ' dicas ganhas hoje' + (open ? ', ' + open + ' ainda a decorrer' : '') + '. Toca para ver todos os resultados.']
+        };
+        let k = 0; for (const l of Object.keys(T)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: T[l][0], body: T[l][1], tag: 'tips-res' }); k++; } catch (e) {} }
+        done.push('lembrete27:' + k + ' ' + JSON.stringify({ n, w, pr, open }));
+      } else done.push('lembrete27:sem resultados');
+    } catch (e) { done.push('lembrete27:erro ' + e.message); }
+  }
   // Dois tipos de canal: Tipora (5 línguas) e apostamelhor ('am'). Cada um com as suas marcas no KV.
   const KINDS = [
     { k: '', pre: 'tg_', tips: (l, d, p) => msgTips(l, d, p), res: (l, d, p) => msgResults(l, d, p), month: (l, m, days) => msgMonth(l, m, days) },
