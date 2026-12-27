@@ -15,7 +15,7 @@ export async function onRequestGet(context) {
     const today = day(Date.now()), fx = (await kvGet(env, 'afodds_fx_' + today)) || {};
     return new Response(JSON.stringify({ v: st.v, fx: st.fx, lg: Object.fromEntries(Object.entries(st.lg || {}).filter(([k]) => k.startsWith(today))), fxToday: Object.keys(fx).length, kvWrite: w }), { headers: { ...JSON_H, 'Cache-Control': 'no-store' } });
   }
-  if (st.v !== 4) { st.v = 4; st.fx = {}; st.lg = {}; } // lista de ligas mudou: volta a ler os jogos de cada dia
+  if (st.v !== 5) { st.v = 5; st.fx = {}; st.lg = {}; } // lista de ligas mudou: volta a ler os jogos de cada dia
   // Trava de 20 s na cache (não gasta escritas no KV, que têm limite diário)
   const lockKey = new Request('https://apostamelhor.pt/__odds_lock'), cache = caches.default;
   if (await cache.match(lockKey)) return new Response(JSON.stringify({ ok: true, skipped: 'cedo demais' }), { headers: JSON_H });
