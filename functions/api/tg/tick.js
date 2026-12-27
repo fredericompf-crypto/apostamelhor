@@ -7,6 +7,7 @@
 import { JSON_H, kvGet, kvPut } from '../../../lib/cf-shared.js';
 import { settleDay } from '../../../lib/tips.js';
 import { sendTopic } from '../../../lib/fcm.js';
+import { notifyTips } from '../tips/day.js';
 import { postAll, postVideo, msgTips, msgResults, msgMonth, channels, langOf, welcomeAll } from '../../../lib/tg.js';
 import { amTips, amResults, amMonth, amSnow, amEscola } from '../../../lib/tg-am.js';
 const SINCE = '2026-12-08';
@@ -115,13 +116,19 @@ export async function onRequestGet(context) {
     { k: 'am', pre: 'tg_am_', tips: (l, d, p) => amTips(d, p), res: (l, d, p) => amResults(d, p), month: (l, m, days) => amMonth(m, days) }
   ];
   const day = await kvGet(env, 'tips_' + today);
+  // Apostas publicadas de madrugada: o aviso na app Tipora sai às 8h, com a lista que houver nessa altura
+  if (day && day.quiet && !day.notified && hourLx() >= 8) {
+    day.notified = true; await kvPut(env, 'tips_' + today, day);
+    const left = day.picks.filter((p) => Date.parse(p.utc) > now);
+    if (left.length) { try { await notifyTips(env, left); done.push('aviso8h:' + left.length); } catch (e) {} }
+  }
   for (const K of KINDS) {
     // 1) Apostas do dia
     if (day && day.picks && day.picks.length) {
       const sent = (await kvGet(env, K.pre + 'tips_' + today)) || [];
       const fresh = day.picks.filter((p) => sent.indexOf(p.src + p.id) < 0 && Date.parse(p.utc) > now + 10 * 60e3);
-      if (fresh.length && (sent.length || day.picks.length >= 8 || hourLx() >= 10)) {
-        const n = await postAll(env, (l) => K.tips(l, today, fresh), K.k);
+      if (fresh.length && (sent.length || day.quiet || day.picks.length >= 8 || hourLx() >= 10)) {
+        const n = await postAll(env, (l) => K.tips(l, today, fresh), K.k, hourLx() < 7); // de madrugada: sem som
         if (n) { await kvPut(env, K.pre + 'tips_' + today, sent.concat(fresh.map((p) => p.src + p.id))); done.push(K.k + 'tips:' + fresh.length + '→' + n); }
       }
     }
@@ -149,7 +156,7 @@ export async function onRequestGet(context) {
   if (!(await kvGet(env, 'tg_am_snow_' + today))) {
     try { const sn = await (await fetch(new URL('/api/snow', context.request.url))).json(); let txt = sn && sn.pick && sn.pick.d === today && Date.parse(sn.pick.utc) > now + 10 * 60e3 ? amSnow(sn) : null;
       if (txt && (await kvGet(env, 'tg_am_snow_fix_' + today))) txt = '🔁 <b>Atualização:</b> trocámos a aposta de hoje da bola de neve por uma mais segura.\n\n' + txt;
-      if (txt) { const n = await postAll(env, () => txt, 'am'); if (n) { await kvPut(env, 'tg_am_snow_' + today, 1); done.push('am-snow'); } } } catch (e) {}
+      if (txt) { const n = await postAll(env, () => txt, 'am', hourLx() < 7); if (n) { await kvPut(env, 'tg_am_snow_' + today, 1); done.push('am-snow'); } } } catch (e) {}
   }
   const skip = await kvGet(env, 'tg_am_snow_skip_' + today);
   if (skip && skip !== 1) {

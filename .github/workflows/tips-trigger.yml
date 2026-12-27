@@ -4,6 +4,7 @@ name: Apostas do dia (publicar)
 on:
   workflow_dispatch:
   schedule:
+    - cron: '1 0 * * *'   # 00h01 em Lisboa no inverno (01h01 no verão): publica sem notificação; o aviso sai às 8h
     - cron: '37 7 * * *'
     - cron: '7 11 * * *'
     - cron: '7 15 * * *'
