@@ -88,6 +88,19 @@ export async function onRequestGet(context) {
       }
     } catch (e) { done.push('domingo:erro ' + e.message); }
   }
+  // Notificação única (pedido pelo Ola, 28 dez 10h): a primeira do dia já ganhou, faltam 3
+  if (today === '2026-12-28' && !(await kvGet(env, 'tp_win1_28d'))) {
+    await kvPut(env, 'tp_win1_28d', now);
+    const T = {
+      en: ['First tip of the day: WON ✅', 'Sydney – Macarthur Under 2.5 @2.10 landed (1–1). 3 more tips still to come today.'],
+      es: ['Primer pronóstico del día: ¡ACERTADO! ✅', 'Sydney – Macarthur menos de 2,5 @2.10 (1–1). Quedan 3 pronósticos más hoy.'],
+      it: ['Primo pronostico del giorno: VINTO ✅', 'Sydney – Macarthur Under 2,5 @2.10 (1–1). Altri 3 pronostici in arrivo oggi.'],
+      de: ['Erster Tipp des Tages: GEWONNEN ✅', 'Sydney – Macarthur unter 2,5 @2.10 (1–1). Heute folgen noch 3 Tipps.'],
+      pt: ['Primeira dica do dia: GANHA ✅', 'Sydney – Macarthur menos de 2,5 golos @2.10 (1–1). Ainda faltam 3 dicas para hoje.']
+    };
+    let k = 0; for (const l of Object.keys(T)) { try { await sendTopic(env, env.DB, 'tips_' + l, { title: T[l][0], body: T[l][1], tag: 'tips-win1' }); k++; } catch (e) {} }
+    done.push('win1_28:' + k);
+  }
   // Notificação única (pedido pelo Ola, 27 dez à noite): resultados de hoje, para trazer de volta quem não abriu
   if (today === '2026-12-27' && !(await kvGet(env, 'tp_remind_27d'))) {
     try {
