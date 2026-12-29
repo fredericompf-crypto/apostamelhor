@@ -88,6 +88,23 @@ export async function onRequestGet(context) {
       }
     } catch (e) { done.push('domingo:erro ' + e.message); }
   }
+  // Troca pedida pelo Ola (29 dez 07h17): Benfica – Sporting passa de "Empate ou Sporting" para "Vitória Benfica" @1.65 (Betano)
+  if (today === '2026-12-29' && !(await kvGet(env, 'tp_fix_benf_29d'))) {
+    const dd = await kvGet(env, 'tips_' + today);
+    const p = dd && dd.picks && dd.picks.find((x) => /Benfica/.test(x.game) && /Sporting/.test(x.game));
+    if (p && Date.parse(p.utc) > now + 10 * 60e3) {
+      p.prev = { sel: p.sel, label: p.label, odd: p.odd }; p.sel = '1'; p.label = 'Vitória Benfica'; p.odd = 1.65; p.changed = new Date().toISOString();
+      await kvPut(env, 'tips_' + today, dd); await kvPut(env, 'tp_fix_benf_29d', now);
+      const M = { en: '🔁 <b>Tip update</b>\n\nBenfica v Sporting CP (20:45 UK): our tip is now <b>Benfica win @1.65</b> (was Draw or Sporting).',
+        es: '🔁 <b>Cambio de pronóstico</b>\n\nBenfica – Sporting CP (21:45): ahora <b>victoria del Benfica @1.65</b> (antes: empate o Sporting).',
+        it: '🔁 <b>Pronostico aggiornato</b>\n\nBenfica – Sporting CP (21:45): ora <b>vittoria Benfica @1.65</b> (prima: X2).',
+        de: '🔁 <b>Tipp geändert</b>\n\nBenfica – Sporting CP (21:45): jetzt <b>Sieg Benfica @1.65</b> (vorher: X2).',
+        pt: '🔁 <b>Dica alterada</b>\n\nBenfica – Sporting (20h45): agora <b>vitória do Benfica @1.65</b> (antes: empate ou Sporting).' };
+      let n = 0; try { n += await postAll(env, (l) => M[l] || M.en, 'tp', hourLx() < 7); } catch (e) {}
+      try { n += await postAll(env, () => M.pt, 'am', hourLx() < 7); } catch (e) {}
+      done.push('fix-benf:' + n);
+    } else { await kvPut(env, 'tp_fix_benf_29d', now); done.push('fix-benf:sem jogo'); }
+  }
   // Notificação única (pedido pelo Ola, 28 dez 10h): a primeira do dia já ganhou, faltam 3
   if (today === '2026-12-28' && !(await kvGet(env, 'tp_win1_28d'))) {
     await kvPut(env, 'tp_win1_28d', now);
