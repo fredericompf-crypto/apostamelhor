@@ -51,7 +51,8 @@ export async function onRequestPost(context) {
   const fut = picks.filter((p) => Date.parse(p.utc) > Date.now() + 5 * 60e3 && lx(p.utc) === d); // só jogos de hoje
   if (prev) {
     // Completa a lista até 20: as sugestões já guardadas nunca mudam, só se juntam jogos novos que ainda não começaram
-    const have = new Set(prev.picks.map((p) => (p.src || 'fd') + p.id)), add = fut.filter((p) => !have.has(p.src + p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
+    const have = new Set(prev.picks.map((p) => (p.src || 'fd') + p.id).concat(prev.blocked || [])), // blocked: jogos retirados à mão, não voltam a entrar
+      add = fut.filter((p) => !have.has(p.src + p.id)).slice(0, Math.max(0, MAXP - prev.picks.length));
     if (!add.length) return out({ ok: true, saved: false });
     prev.picks = prev.picks.concat(add.map((p) => ({ ...p, added: new Date().toISOString() })));
     const firstReal = prev.moved && !prev.notified && prev.picks.length >= 3; // dia criado por apostas mudadas de ontem: avisar na primeira lista a sério

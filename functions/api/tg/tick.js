@@ -88,6 +88,24 @@ export async function onRequestGet(context) {
       }
     } catch (e) { done.push('domingo:erro ' + e.message); }
   }
+  // Pedido do Ola (29 dez 07h21): retirar o jogo Benfica – Sporting das apostas de hoje (não volta a entrar)
+  if (today === '2026-12-29' && !(await kvGet(env, 'tp_rm_benf_29d'))) {
+    await kvPut(env, 'tp_rm_benf_29d', now);
+    const dd = await kvGet(env, 'tips_' + today);
+    const i = dd && dd.picks ? dd.picks.findIndex((x) => /Benfica/.test(x.game) && /Sporting/.test(x.game)) : -1;
+    if (i >= 0 && Date.parse(dd.picks[i].utc) > now) {
+      const p = dd.picks[i]; dd.blocked = (dd.blocked || []).concat([(p.src || 'fd') + p.id]); dd.picks.splice(i, 1);
+      await kvPut(env, 'tips_' + today, dd);
+      const M = { en: '🔁 <b>Tip removed</b>\n\nWe have taken Benfica v Sporting CP off today\'s tips. No bet on that game.',
+        es: '🔁 <b>Pronóstico retirado</b>\n\nHemos quitado el Benfica – Sporting CP de los pronósticos de hoy. Sin apuesta en ese partido.',
+        it: '🔁 <b>Pronostico ritirato</b>\n\nAbbiamo tolto Benfica – Sporting CP dai pronostici di oggi. Nessuna giocata su quella partita.',
+        de: '🔁 <b>Tipp gestrichen</b>\n\nBenfica – Sporting CP ist aus den heutigen Tipps entfernt. Keine Wette auf dieses Spiel.',
+        pt: '🔁 <b>Dica retirada</b>\n\nTirámos o Benfica – Sporting das apostas de hoje. Não há aposta nesse jogo.' };
+      let n = 0; try { n += await postAll(env, (l) => M[l] || M.en, 'tp', hourLx() < 7); } catch (e) {}
+      try { n += await postAll(env, () => M.pt, 'am', hourLx() < 7); } catch (e) {}
+      done.push('rm-benf:' + n);
+    } else done.push('rm-benf:sem jogo');
+  }
   // Troca pedida pelo Ola (29 dez 07h17): Benfica – Sporting passa de "Empate ou Sporting" para "Vitória Benfica" @1.65 (Betano)
   if (today === '2026-12-29' && !(await kvGet(env, 'tp_fix_benf_29d'))) {
     const dd = await kvGet(env, 'tips_' + today);
