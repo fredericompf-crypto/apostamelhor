@@ -8,8 +8,8 @@
   function apply() {
     if (!document.getElementById('am-theme-css')) { var st = document.createElement('style'); st.id = 'am-theme-css'; st.textContent = CSS; (document.head || D).appendChild(st); }
     var on = dark(getT()); D.classList.toggle('am-dark', on);
-    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', on ? '#0E1116' : '#14181F');
-    try { var C = window.Capacitor, SB = C && C.Plugins && C.Plugins.StatusBar; if (SB && C.isNativePlatform && C.isNativePlatform() && /^\/app/.test(location.pathname)) { SB.setStyle({ style: on ? 'DARK' : 'LIGHT' }).catch(function () {}); if (SB.setBackgroundColor) SB.setBackgroundColor({ color: on ? '#0E1116' : '#FFFFFF' }).catch(function () {}); } } catch (e) {}
+    var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', on ? '#0F1B33' : '#0F1B33');
+    try { var C = window.Capacitor, SB = C && C.Plugins && C.Plugins.StatusBar; if (SB && C.isNativePlatform && C.isNativePlatform() && /^\/app/.test(location.pathname)) { SB.setStyle({ style: on ? 'DARK' : 'LIGHT' }).catch(function () {}); if (SB.setBackgroundColor) SB.setBackgroundColor({ color: on ? '#0F1B33' : '#FFFFFF' }).catch(function () {}); } } catch (e) {}
     var lk = document.getElementById('am-theme-link'); if (lk) lk.textContent = on ? '☀️ Modo claro' : '🌙 Modo escuro';
   }
   window.amTheme = {
@@ -26,7 +26,7 @@
     if (/^\/app/.test(location.pathname) || document.getElementById('am-theme-link')) return;
     var f = document.querySelector('footer'); if (!f) return;
     var a = document.createElement('button'); a.id = 'am-theme-link'; a.type = 'button';
-    a.style.cssText = 'display:inline-block;margin:10px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D5DAE1;background:#FFFFFF;color:#14181F;font:600 13px Inter,system-ui,sans-serif;cursor:pointer';
+    a.style.cssText = 'display:inline-block;margin:10px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #D2DBE8;background:#FFFFFF;color:#0F1B33;font:600 13px Inter,system-ui,sans-serif;cursor:pointer';
     a.addEventListener('click', function () { window.amTheme.set(dark(getT()) ? 'light' : 'dark'); });
     var tg = document.createElement('a'); tg.href = 'https://t.me/apostamelhor'; tg.target = '_blank'; tg.rel = 'noopener'; tg.textContent = '✈️ Segue-nos no Telegram';
     tg.style.cssText = 'display:inline-flex;align-items:center;margin:10px 6px 0;min-height:40px;padding:0 16px;border-radius:999px;background:#229ED9;color:#FFFFFF;font:700 13px Inter,system-ui,sans-serif;text-decoration:none';
@@ -81,10 +81,10 @@
   function banner() {
     var d = document.createElement('div');
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies'); d.className = 'am-noinv';
-    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:560px;margin:0 auto;background:#14181F;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.45 Inter,system-ui,sans-serif';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:560px;margin:0 auto;background:#0F1B33;color:#fff;border-radius:24px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.45 Inter,system-ui,sans-serif';
     d.innerHTML = '<div style="margin-bottom:10px">Usamos cookies para medir visitas e a eficácia dos nossos anúncios. Só os ativamos se aceitares. <a href="/privacidade" style="color:#C6F432">Saber mais</a></div>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end"><button data-c="0" style="min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #3A4250;background:transparent;color:#fff;font-weight:700;cursor:pointer">Recusar</button>' +
-      '<button data-c="1" style="min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#C6F432;color:#0E1116;font-weight:800;cursor:pointer">Aceitar</button></div>';
+      '<div style="display:flex;gap:8px;justify-content:flex-end"><button data-c="0" style="min-height:40px;padding:0 16px;border-radius:14px;border:1px solid #3A4250;background:transparent;color:#fff;font-weight:700;cursor:pointer">Recusar</button>' +
+      '<button data-c="1" style="min-height:40px;padding:0 16px;border-radius:14px;border:0;background:#C6F432;color:#0F1B33;font-weight:800;cursor:pointer">Aceitar</button></div>';
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var ok = b.getAttribute('data-c') === '1'; set(ok ? 'yes' : 'no'); d.remove(); if (ok) { loadPixel(); loadGoogle(); } });
     document.body.appendChild(d);
   }
@@ -93,7 +93,7 @@
   try { EMB = window.self !== window.top && window.top.location.origin === location.origin && /^\/app/.test(window.top.location.pathname); } catch (e) {}
   if (EMB) {
     var st = document.createElement('style');
-    st.textContent = 'body>header,body header:first-of-type,body footer,.amnav,header.top{display:none!important}html,body{background:#F2F4F7!important}';
+    st.textContent = 'body>header,body header:first-of-type,body footer,.amnav,header.top{display:none!important}html,body{background:#EEF2F7!important}';
     (document.head || document.documentElement).appendChild(st);
     var PAGES = /^\/(bonus|casas|casinos|escola|ferramentas|sobre|privacidade|prognosticos)(\/|\.html|$)/;
     document.addEventListener('click', function (e) {
@@ -120,7 +120,7 @@
   } catch (e) { return; }
   setTimeout(function () {
     var d = document.createElement('div'); d.className = 'am-noinv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Canal de Telegram');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;max-width:420px;margin:0 auto;background:#229ED9;color:#fff;border-radius:16px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.35 Inter,system-ui,sans-serif';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;max-width:420px;margin:0 auto;background:#229ED9;color:#fff;border-radius:24px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.35 Inter,system-ui,sans-serif';
     d.innerHTML = '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px">Apostas do dia no Telegram</b>De manhã as apostas, à noite os resultados. Grátis.</div>' +
       '<a href="https://t.me/apostamelhor" target="_blank" rel="noopener" style="background:#fff;color:#229ED9;font-weight:800;border-radius:99px;padding:9px 15px;text-decoration:none;white-space:nowrap">Seguir</a>' +
       '<button type="button" aria-label="Fechar" style="background:none;border:0;color:#fff;font-size:22px;line-height:1;padding:4px;cursor:pointer">×</button>';
