@@ -1,6 +1,6 @@
 // /prognosticos/ — lista dos próximos jogos com antevisão
 // /prognosticos/<casa>-vs-<fora>-<dd-mm-aaaa>/ — página de prognóstico de um jogo (gerada no servidor, boa para o Google)
-import { esc, slugOf, gamesOfDay, modelFor, matchInfo, lastGames, formOf, topScores, picksFor, oddsTable, LGNAME, LG_ORDER, hora, dataLonga, ddmmyyyy, odd, pct } from '../../lib/prog.js';
+import { esc, slugOf, gamesOfDay, modelFor, matchInfo, lastGames, formOf, topScores, picksFor, mixMarket, oddsTable, LGNAME, LG_ORDER, hora, dataLonga, ddmmyyyy, odd, pct } from '../../lib/prog.js';
 import { predict } from '../../lib/valuepicks.js';
 import { BOOKS, bookUrl } from '../../lib/aff.js';
 
@@ -93,9 +93,10 @@ async function gamePage(context, slug) {
   const L = lgName(g), when = dataLonga(g.utc) + ' às ' + hora(g.utc), date = ddmmyyyy(g.utc).replace(/-/g, '/');
   const canon = SITE + '/prognosticos/' + slug + '/';
   const mw = (g.mk && g.mk['Match Winner']) || [], fair = (k) => { const z = mw.find((x) => x[0] === k); return z ? z[2] : null; };
-  const pr = P ? [P.p1, P.px, P.p2] : [fair('Home'), fair('Draw'), fair('Away')];
+  const PV = mixMarket(P, g); // a que mostramos; as sugestões continuam a usar P
+  const pr = PV ? [PV.p1, PV.px, PV.p2] : [fair('Home'), fair('Draw'), fair('Away')];
   const fav = pr[0] != null ? (pr[0] >= pr[2] ? g.h : g.a) : null;
-  const scores = P ? topScores(P.lH, P.lA) : [];
+  const scores = P ? topScores(PV.lH, PV.lA) : [];
   const done = I && ['FT', 'AET', 'PEN'].indexOf(I.st) >= 0;
 
   // Texto: cada prognóstico explicado com números
@@ -120,11 +121,11 @@ async function gamePage(context, slug) {
   const main = picks[0];
   const intro = `${g.h} e ${g.a} defrontam-se ${dataLonga(g.utc)}, às ${hora(g.utc)}, para a ${L}${I && I.venue ? ', no ' + I.venue.split(',')[0] : ''}. ` +
     (fav && pr[0] != null ? `O ${fav} parte como favorito, com ${pct(Math.max(pr[0], pr[2]))} de probabilidade de vitória, contra ${pct(pr[1])} para o empate. ` : '') +
-    (P ? `O nosso modelo estatístico, baseado em todos os jogos da época, aponta para ${P.lH.toFixed(1).replace('.', ',')} golos esperados do ${g.h} e ${P.lA.toFixed(1).replace('.', ',')} do ${g.a}` + (scores[0] ? `, com ${scores[0][0]}–${scores[0][1]} como resultado mais provável. ` : '. ') : '') +
+    (P ? `A nossa previsão, que junta as odds do mercado e os jogos da época, aponta para ${PV.lH.toFixed(1).replace('.', ',')} golos esperados do ${g.h} e ${PV.lA.toFixed(1).replace('.', ',')} do ${g.a}` + (scores[0] ? `, com ${scores[0][0]}–${scores[0][1]} como resultado mais provável. ` : '. ') : '') +
     (main ? `O nosso prognóstico principal é ${/^(Mais|Menos|Ambas|Empate)/.test(main.label) ? main.label[0].toLowerCase() + main.label.slice(1) : main.label} a ${odd(main.odd)}.` : '');
   const faq = [
     [`Qual é o prognóstico para o ${g.h} vs ${g.a}?`, main ? `O nosso prognóstico principal é ${main.label} a ${odd(main.odd)} na Betano, com ${pct(main.p)} de probabilidade estimada.` + (picks[1] ? ` Como alternativa, ${picks[1].label} a ${odd(picks[1].odd)}.` : '') : 'Ainda não há odds suficientes para um prognóstico fiável.'],
-    [`Quem é o favorito no ${g.h} vs ${g.a}?`, fav ? `O ${fav}, com ${pct(Math.max(pr[0], pr[2]))} de probabilidade de vitória, segundo ${P ? 'o nosso modelo' : 'as odds sem margem'}. O empate tem ${pct(pr[1])}.` : 'As odds ainda não estão disponíveis.'],
+    [`Quem é o favorito no ${g.h} vs ${g.a}?`, fav ? `O ${fav}, com ${pct(Math.max(pr[0], pr[2]))} de probabilidade de vitória, segundo ${P ? 'a nossa previsão' : 'as odds sem margem'}. O empate tem ${pct(pr[1])}.` : 'As odds ainda não estão disponíveis.'],
     [`A que horas é o ${g.h} vs ${g.a}?`, `O jogo é ${dataLonga(g.utc)}, às ${hora(g.utc)} (hora de Portugal continental), a contar para a ${L}.`],
     ['Onde apostar neste jogo de forma legal?', 'Em qualquer casa de apostas licenciada pelo SRIJ, como a Betano, a Bwin, a Betclic, a Solverde, a LeBull ou a Placard. Compara as odds e os bónus de boas-vindas antes de te registares.']
   ];
@@ -144,7 +145,7 @@ ${pr[0] != null ? `<div class="prob" aria-hidden="true"><span style="width:${Mat
 </section>
 <section class="card"><h2>Antevisão</h2><p style="margin:0">${esc(intro)}</p></section>
 <section class="card"><h2>Os nossos prognósticos para o ${esc(g.h)} vs ${esc(g.a)}</h2><p class="sub">Probabilidade a meio caminho entre o nosso modelo e o consenso das casas. Só sugerimos mercados com probabilidade e preço razoáveis.</p><div class="picks">${pickHtml}</div></section>
-${scores.length ? `<section class="card"><h2>Resultado mais provável</h2><p class="sub">Golos esperados: ${esc(g.h)} ${P.lH.toFixed(2).replace('.', ',')} · ${esc(g.a)} ${P.lA.toFixed(2).replace('.', ',')}</p><div class="picks">${scores.map((s, i) => `<div class="pick${i === 0 ? ' main' : ''}" style="align-items:center;text-align:center"><b class="sg" style="font-size:30px">${s[0]}–${s[1]}</b><span style="font-size:13px;color:#5B6676">${pct(s[2])} de probabilidade</span></div>`).join('')}</div></section>` : ''}
+${scores.length ? `<section class="card"><h2>Resultado mais provável</h2><p class="sub">Golos esperados: ${esc(g.h)} ${PV.lH.toFixed(2).replace('.', ',')} · ${esc(g.a)} ${PV.lA.toFixed(2).replace('.', ',')}</p><div class="picks">${scores.map((s, i) => `<div class="pick${i === 0 ? ' main' : ''}" style="align-items:center;text-align:center"><b class="sg" style="font-size:30px">${s[0]}–${s[1]}</b><span style="font-size:13px;color:#5B6676">${pct(s[2])} de probabilidade</span></div>`).join('')}</div></section>` : ''}
 <section class="card"><h2>Odds para o ${esc(g.h)} vs ${esc(g.a)}</h2><p class="sub">Odd da Betano, odd justa (consenso de várias casas, sem margem) e valor esperado. Valor positivo quer dizer que a odd paga mais do que a probabilidade real.</p>
 <div style="overflow-x:auto"><table><thead><tr><th>Mercado</th><th class="n">Betano</th><th class="n">Odd justa</th><th class="n">Modelo</th><th class="n">Valor</th></tr></thead><tbody>${tableHtml}</tbody></table></div></section>
 ${FH || FA ? `<section class="card"><h2>Forma recente</h2><p class="sub">Últimos 5 jogos em todas as competições</p><div class="grid2">${formHtml(g.h, FH, lh)}${formHtml(g.a, FA, la)}</div>
