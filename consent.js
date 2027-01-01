@@ -34,13 +34,36 @@
   }
   setTimeout(footLink, 800); setTimeout(footLink, 3000);
 })();
-/* apostamelhor.pt — consentimento de cookies (RGPD) e medição de anúncios (Pixel da Meta).
+/* apostamelhor.pt — consentimento de cookies (RGPD) e medição de anúncios (Pixel da Meta, Google Analytics e Google Ads).
    Nada de medição é carregado antes de a pessoa aceitar. A escolha fica guardada neste browser. */
 (function () {
   var PIXEL_ID = ''; // ID do Pixel da Meta: preencher quando existir
+  var GA_ID = '';     // Google Analytics 4 (G-XXXXXXXXXX): preencher quando existir
+  var ADS_ID = '';    // Google Ads (AW-XXXXXXXXX): preencher quando existir
+  var ADS_LEAD = '';  // etiqueta da conversão «clique numa casa» no Google Ads (AW-XXXXXXXXX/xxxxxxxx)
   var KEY = 'am_consent_v1';
-  var q = [];
-  window.amTrack = function (ev, params) { if (window.fbq) window.fbq('track', ev, params || {}); else q.push([ev, params]); };
+  var q = [], gq = [];
+  function gEvent(ev, params) {
+    var name = ev === 'Lead' ? 'generate_lead' : ev === 'CompleteRegistration' ? 'sign_up' : ev.toLowerCase();
+    window.gtag('event', name, params || {});
+    if (ev === 'Lead' && ADS_LEAD) window.gtag('event', 'conversion', { send_to: ADS_LEAD });
+  }
+  window.amTrack = function (ev, params) {
+    if (window.fbq) window.fbq('track', ev, params || {}); else q.push([ev, params]);
+    if (window.gtag && (GA_ID || ADS_ID)) gEvent(ev, params); else gq.push([ev, params]);
+  };
+  function loadGoogle() {
+    if (!(GA_ID || ADS_ID) || window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+    window.gtag('js', new Date());
+    if (GA_ID) window.gtag('config', GA_ID);
+    if (ADS_ID) window.gtag('config', ADS_ID);
+    var t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtag/js?id=' + (GA_ID || ADS_ID);
+    document.head.appendChild(t);
+    gq.forEach(function (x) { gEvent(x[0], x[1]); }); gq = [];
+  }
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   function loadPixel() {
@@ -62,7 +85,7 @@
     d.innerHTML = '<div style="margin-bottom:10px">Usamos cookies para medir visitas e a eficácia dos nossos anúncios. Só os ativamos se aceitares. <a href="/privacidade" style="color:#C6F432">Saber mais</a></div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end"><button data-c="0" style="min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #3A4250;background:transparent;color:#fff;font-weight:700;cursor:pointer">Recusar</button>' +
       '<button data-c="1" style="min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#C6F432;color:#0E1116;font-weight:800;cursor:pointer">Aceitar</button></div>';
-    d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var ok = b.getAttribute('data-c') === '1'; set(ok ? 'yes' : 'no'); d.remove(); if (ok) loadPixel(); });
+    d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var ok = b.getAttribute('data-c') === '1'; set(ok ? 'yes' : 'no'); d.remove(); if (ok) { loadPixel(); loadGoogle(); } });
     document.body.appendChild(d);
   }
   // Página aberta dentro da app (apostamelhor.pt/app): sem cabeçalho/rodapé do site; links para fora abrem no browser da app
@@ -82,7 +105,7 @@
     }, true);
   }
   window.amCookies = function () { set(''); banner(); }; // para reabrir a escolha (ex.: link no rodapé)
-  function start() { if (EMB) return; var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') banner(); }
+  function start() { if (EMB) return; var c = get(); if (c === 'yes') { loadPixel(); loadGoogle(); } else if (c !== 'no') banner(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 // Convite para o canal de Telegram: aparece uma só vez, ao fim de 25 s de visita, só no site (não na app nem dentro dela),
@@ -105,4 +128,34 @@
     d.querySelector('button').onclick = close; d.querySelector('a').addEventListener('click', close);
     document.body.appendChild(d);
   }, 25000);
+})();
+// Origem dos registos: no registo (email ou Google), o site junta de onde a pessoa veio (utm, site anterior, página de entrada, app).
+// A primeira visita só fica guardada neste browser se a pessoa aceitou os cookies; sem isso, envia só a visita atual.
+(function () {
+  function now() {
+    var sp = new URLSearchParams(location.search), r = '';
+    try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (r.indexOf('apostamelhor') >= 0) r = '';
+    return { s: sp.get('utm_source') || (sp.get('gclid') ? 'google' : sp.get('fbclid') ? 'facebook' : sp.get('ttclid') ? 'tiktok' : ''), m: sp.get('utm_medium') || (sp.get('gclid') || sp.get('fbclid') || sp.get('ttclid') ? 'cpc' : ''), c: sp.get('utm_campaign') || '', r: r, l: location.pathname };
+  }
+  var cur = now(), K = 'am_src_v1';
+  try { if (localStorage.getItem('am_consent_v1') === 'yes' && !localStorage.getItem(K)) localStorage.setItem(K, JSON.stringify(cur)); } catch (e) {}
+  function origin() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+    o = o || cur;
+    var C = window.Capacitor, app = false;
+    try { app = !!(C && C.isNativePlatform && C.isNativePlatform()) || window.self !== window.top && /^\/app/.test(window.top.location.pathname); } catch (e) {}
+    o.app = app || /^\/app/.test(location.pathname);
+    return o;
+  }
+  var f = window.fetch; if (!f) return;
+  window.fetch = function (url, opt) {
+    try {
+      var u = typeof url === 'string' ? url : url && url.url;
+      if (u && /\/api\/auth\/(register|google)(\?|$)/.test(u) && opt && typeof opt.body === 'string') {
+        var b = JSON.parse(opt.body); b.src = origin(); opt = Object.assign({}, opt, { body: JSON.stringify(b) });
+      }
+    } catch (e) {}
+    return f.apply(this, [url, opt]);
+  };
 })();

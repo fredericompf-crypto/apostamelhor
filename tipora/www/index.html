@@ -396,6 +396,13 @@ function ping(ev){try{fetch(API+'/api/tipora/hello?count=1&ev='+ev+'&lang='+lang
 ping('open');try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener('resume',function(){ping('open')})}catch(e){}
 (function(){try{var td=lisbon(Date.now()),nw=!store('tp_id');if(nw)store('tp_id',Math.random().toString(36).slice(2));if(store('tp_seen')===td)return;store('tp_seen',td);
   fetch(API+'/api/tipora/hello?count=1&lang='+lang+(nw?'&new=1':'')+'&day=1&t='+Date.now()).catch(function(){})}catch(e){}})();
+// Pedido de avaliação da Google Play (janela nativa): só a quem já usou a app em 4 dias diferentes, pelo menos 7 dias
+// depois da primeira abertura, no máximo uma vez a cada 60 dias. A Google decide se a janela aparece mesmo.
+(function(){try{var R=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.InAppReview;if(!R)return;var now=Date.now(),td=lisbon(now);
+  var first=Number(store('tp_first')||0);if(!first){store('tp_first',String(now));return}
+  var days=(store('tp_days')||'').split(',').filter(Boolean);if(days.indexOf(td)<0){days.push(td);store('tp_days',days.slice(-10).join(','))}
+  var last=Number(store('tp_rev')||0);if(days.length<4||now-first<7*864e5||now-last<60*864e5)return;
+  setTimeout(function(){if(document.hidden||SH)return;store('tp_rev',String(Date.now()));R.requestReview().catch(function(){});try{fetch(API+'/api/tipora/hello?count=1&ev=review&t='+Date.now()).catch(function(){})}catch(e){}},12000)}catch(e){}})();
 render();load();setInterval(function(){if(!document.hidden)load()},120000);
 // Resultados ao vivo de minuto a minuto enquanto houver apostas de hoje a decorrer
 setInterval(function(){if(document.hidden||!S.day||!S.day.picks)return;var now=Date.now(),on=S.day.picks.some(function(p){return !p.res&&Date.parse(p.utc)<now&&now-Date.parse(p.utc)<3*3600e3});if(!on)return;get('/api/tips/live?d='+lisbon(now)).then(function(x){S.live=(x&&x.live)||{};render()}).catch(function(){})},60000);

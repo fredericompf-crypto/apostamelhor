@@ -1,5 +1,5 @@
 // POST /api/auth/register {email, password, name, adult, terms, marketing} — conta com email e palavra-passe
-import { KVof, json, hashPass, normEmail, validEmail, newId, saveUser, makeSession, publicUser, tooMany } from '../../../lib/auth.js';
+import { KVof, json, hashPass, normEmail, validEmail, newId, saveUser, makeSession, publicUser, tooMany, signupOrigin } from '../../../lib/auth.js';
 export async function onRequestPost(ctx) {
   try { return await handle(ctx); } catch (e) { return json({ ok: false, error: 'O servidor está ocupado. Tenta outra vez daqui a um minuto.' }, 503); }
 }
@@ -13,7 +13,7 @@ async function handle({ request, env }) {
   if (!b.adult || !b.terms) return json({ ok: false, error: 'Tens de confirmar que tens 18 anos ou mais e aceitar os termos.' }, 400);
   if (await tooMany(KV, 'reg:' + (request.headers.get('CF-Connecting-IP') || ''), 10, 3600)) return json({ ok: false, error: 'Demasiadas tentativas. Tenta daqui a uma hora.' }, 429);
   if (await KV.get('email:' + email)) return json({ ok: false, error: 'Já existe uma conta com este email. Entra com ele.' }, 409);
-  const u = { id: newId(), email, name, provider: 'email', pass: await hashPass(pass), adult: true, terms: new Date().toISOString(), marketing: !!b.marketing, created: new Date().toISOString() };
+  const u = { id: newId(), email, name, provider: 'email', pass: await hashPass(pass), adult: true, terms: new Date().toISOString(), marketing: !!b.marketing, created: new Date().toISOString(), ...signupOrigin(request, b) };
   await saveUser(KV, u);
   return json({ ok: true, user: publicUser(u) }, 200, { 'Set-Cookie': await makeSession(KV, u.id) });
 }

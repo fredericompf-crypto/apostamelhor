@@ -1,5 +1,5 @@
 // POST /api/auth/google {credential, adult, terms, marketing} — entrar com Google (token do Google Identity Services, verificado aqui)
-import { KVof, json, normEmail, newId, saveUser, makeSession, publicUser, googleClient } from '../../../lib/auth.js';
+import { KVof, json, normEmail, newId, saveUser, makeSession, publicUser, googleClient, signupOrigin } from '../../../lib/auth.js';
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function verifyGoogle(token, clientId) {
   const [h, p, s] = String(token || '').split('.');
@@ -25,7 +25,7 @@ async function handle({ request, env }) {
   let u = id ? await KV.get('user:' + id, 'json') : null;
   if (!u) {
     if (!b.adult || !b.terms) return json({ ok: false, needConsent: true, error: 'Confirma que tens 18 anos ou mais e aceita os termos para criar a conta.' }, 400);
-    u = { id: newId(), email, name: String(g.given_name || g.name || email.split('@')[0]).slice(0, 40), provider: 'google', google: g.sub, adult: true, terms: new Date().toISOString(), marketing: !!b.marketing, created: new Date().toISOString() };
+    u = { id: newId(), email, name: String(g.given_name || g.name || email.split('@')[0]).slice(0, 40), provider: 'google', google: g.sub, adult: true, terms: new Date().toISOString(), marketing: !!b.marketing, created: new Date().toISOString(), ...signupOrigin(request, b) };
     await saveUser(KV, u);
   }
   return json({ ok: true, user: publicUser(u) }, 200, { 'Set-Cookie': await makeSession(KV, u.id) });
